@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const hero = document.getElementById("top");
 const canvas = document.getElementById("gl");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const BG = 0x0b1020;
+const BG = 0x030a1a;
 const poster = location.search.includes("poster");
 if (poster) document.documentElement.classList.add("poster");
 
@@ -27,7 +27,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.Fog(BG, 22, 48);
+scene.fog = new THREE.Fog(BG, 20, 46);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.32;
@@ -47,7 +47,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 // Package substrate: dark green laminate with gold traces and pads.
 const substrateMap = tex(1024, 1024, (g, w, h) => {
-  g.fillStyle = "#13241b"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#0b1631"; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(255,255,255,${rnd(0, .025)})`; g.fillRect(rnd(0, w), rnd(0, h), 2, 2); }
   g.strokeStyle = "rgba(201,161,90,.55)"; g.lineWidth = 2;
   for (let i = 0; i < 150; i++) {
@@ -148,7 +148,7 @@ const SLICES = 8, stacks = [], sliceMats = [];
 for (let s = 0; s < 4; s++) {
   const g = new THREE.Group(); g.position.set(2.15, 0, -1.95 + s * 1.3); top.add(g); stacks.push(g);
   for (let i = 0; i < SLICES; i++) {
-    const mat = new THREE.MeshPhysicalMaterial({ color: i === SLICES - 1 ? 0x2c2d33 : 0x25262c, roughness: .3, metalness: .55, clearcoat: .6, emissive: 0xff6a1a, emissiveIntensity: 0 });
+    const mat = new THREE.MeshPhysicalMaterial({ color: i === SLICES - 1 ? 0x2c2d33 : 0x25262c, roughness: .3, metalness: .55, clearcoat: .6, emissive: 0x5c97ff, emissiveIntensity: 0 });
     const sl = shadowy(new THREE.Mesh(new THREE.BoxGeometry(1.6, .062, 1.12), mat));
     g.add(sl); sliceMats.push(mat);
   }
@@ -163,22 +163,24 @@ lid.rotation.order = "YXZ"; chip.add(lid);
 const ember = new THREE.PointLight(0xff6a1a, 0, 12, 2); ember.position.set(-1.35, 1, 0); top.add(ember);
 
 /* ---------------- floor, lights, embers ---------------- */
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x0e1528, roughness: .5, metalness: .2 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x06112a, roughness: .34, metalness: .6 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.14; floor.receiveShadow = true; scene.add(floor);
 
-const key = new THREE.DirectionalLight(0xfff3ea, 2.5);
+const key = new THREE.DirectionalLight(0xe8efff, 2.3);
 key.position.set(-9, 16, 7); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -.0004;
 Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x86a8ff, 1.9); rim.position.set(10, 6, -12); scene.add(rim);
-const fill = new THREE.HemisphereLight(0x2c3856, 0x06080e, .6); scene.add(fill);
+const rim = new THREE.DirectionalLight(0x4d8dff, 3.2); rim.position.set(10, 6, -12); scene.add(rim);
+const fill = new THREE.HemisphereLight(0x1d3c80, 0x020611, .8); scene.add(fill);
+// A blue glow behind the chip, like light from the horizon.
+const halo = new THREE.PointLight(0x3d7bff, 55, 34, 1.6); halo.position.set(-6, 2.5, -11); scene.add(halo);
 
 const N = 140, pos = new Float32Array(N * 3), speed = new Float32Array(N);
-for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-12, 12); pos[i * 3 + 1] = rnd(0, 14); pos[i * 3 + 2] = rnd(-12, 12); speed[i] = rnd(.006, .02); }
+for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-12, 12); pos[i * 3 + 1] = rnd(0, 14); pos[i * 3 + 2] = rnd(-12, 12); speed[i] = rnd(.003, .011); }
 const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-const sprite = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,230,190,1)"); r.addColorStop(.25, "rgba(255,130,40,.9)"); r.addColorStop(1, "rgba(255,90,20,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
-const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ map: sprite, size: .16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .85 }));
+const sprite = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(235,242,255,1)"); r.addColorStop(.25, "rgba(110,160,255,.85)"); r.addColorStop(1, "rgba(60,120,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ map: sprite, size: .12, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .7 }));
 scene.add(sparks);
 
 /* ---------------- post processing ---------------- */
@@ -206,7 +208,7 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t *
 const lerp = (a, b, t) => a + (b - a) * t;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const shots = [
-  { p: 0,   pos: V(12.5, 7.2, 15),   at: V(0, .6, 0) },
+  { p: 0,   pos: V(14.6, 8.4, 17.5),   at: V(0, .6, 0) },
   { p: .5,  pos: V(14, 10.5, 13.5),  at: V(0, 3.2, 0) },
   { p: .78, pos: V(10.5, 7.8, 9.5),  at: V(.9, 3.5, 0) },
   { p: 1,   pos: V(9.4, 7.4, 8.2),   at: V(1.2, 3.6, 0) },
@@ -273,7 +275,7 @@ function frame(now) {
   camera.lookAt(camAt);
   // While the headline is up, frame the chip to the upper right of it.
   const side = (1 - smooth(.04, .3, p)) * (W / H < 1 ? 0 : 1);
-  camera.setViewOffset(W, H, -W * .2 * side, H * (W / H < 1 ? .16 : .1) * (1 - smooth(.04, .3, p)), W, H);
+  camera.setViewOffset(W, H, -W * .23 * side, H * (W / H < 1 ? .27 : .1) * (1 - smooth(.04, .3, p)), W, H);
   bokeh.uniforms.focus.value = camera.position.distanceTo(camAt);
 
   // Embers drift up.
