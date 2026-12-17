@@ -13,6 +13,8 @@
 <link rel="canonical" href="https://embersilicon.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ember Silicon","url":"https://embersilicon.com/","email":"devvratpathak.dp@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"founder":{"@type":"Person","name":"Devvrat Pathak"}}</script>
 <style>
   @font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block; }
@@ -34,10 +36,10 @@
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); position: relative; }
   :focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
   [id] { scroll-margin-top: 80px; }
-  #sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   /* ---------- nav ---------- */
-  .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
+  .nav.solid { background: var(--bg); border-bottom-color: var(--line); }
   .nav .wrap { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; font-stretch: 108%; }
   .brand svg { width: 24px; height: 24px; }
@@ -52,34 +54,36 @@
   .btn.ghost { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
   .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
-  /* ---------- hero ---------- */
-  .hero { position: relative; overflow: hidden; min-height: calc(100vh - 64px); display: flex; align-items: center; padding: 56px 0; border-bottom: 1px solid var(--line); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; width: 100%; }
-  .hero h1 { font-weight: 720; font-size: clamp(42px, 6vw, 88px); line-height: 1; letter-spacing: -.035em; }
-  .hero h1 span { display: block; }
-  .fire { color: var(--ember); }
-  .hero-sub { margin-top: 28px; font-size: clamp(18px, 1.35vw, 20px); color: var(--dim); max-width: 31em; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-
-  /* the exploded chip, drawn with annotation callouts */
-  .scene { position: relative; height: 620px; perspective: 1700px; display: grid; place-items: center; }
-  .chip { --rx: 58deg; --rz: -40deg; --gap: 0px; position: relative; width: 300px; height: 300px; transform-style: preserve-3d; transform: translateY(40px) rotateX(var(--rx)) rotateZ(var(--rz)); transition: transform .25s ease-out; }
-  .layer { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--i) * var(--gap))); transition: transform 1.2s var(--ease); }
-  .slab { position: absolute; inset: 0; border-radius: 6px; }
-  .l0 .slab { background: radial-gradient(circle, #c9a15a 1.5px, transparent 2px) 0 0 / 18px 18px, #1d2a22; box-shadow: inset 0 0 0 1px #3c5a48; }
-  .l1 .slab { inset: 22px; background: repeating-linear-gradient(0deg, rgba(237,231,221,.1) 0 1px, transparent 1px 14px), repeating-linear-gradient(90deg, rgba(237,231,221,.1) 0 1px, transparent 1px 14px), #2a2c33; box-shadow: inset 0 0 0 1px #555a66; }
-  .l2 .die { position: absolute; left: 44px; top: 44px; width: 128px; height: 212px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 10px), var(--ember); box-shadow: 0 0 60px rgba(255,106,26,.55); animation: pulse 3.2s ease-in-out infinite; }
-  .l2 .hbm { position: absolute; left: 186px; width: 70px; height: 46px; border-radius: 3px; background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 6px), #8b847a; box-shadow: inset 0 0 0 1px #b3aa9c; }
-  .l2 .hbm:nth-of-type(2) { top: 44px; } .l2 .hbm:nth-of-type(3) { top: 99px; } .l2 .hbm:nth-of-type(4) { top: 154px; } .l2 .hbm:nth-of-type(5) { top: 209px; }
-  @keyframes pulse { 50% { box-shadow: 0 0 90px rgba(255,106,26,.8); } }
-  .l3 .slab { inset: 30px; border-radius: 4px; background: rgba(205,200,190,.1); box-shadow: inset 0 0 0 1px rgba(237,231,221,.55); }
-  .tag { position: absolute; left: 100%; top: 100%; transform: translate(46px, -50%) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))); transform-origin: left center; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink); opacity: 0; transition: opacity .6s .7s; pointer-events: none; }
-  .tag::before { content: ""; position: absolute; right: calc(100% + 8px); top: 50%; width: 40px; height: 1px; background: var(--line-2); }
-  .tag::after { content: ""; position: absolute; right: calc(100% + 46px); top: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
-  .tag small { display: block; color: var(--faint); font-weight: 500; font-size: 12.5px; }
-  .chip.open .tag { opacity: 1; }
-  .floor { position: absolute; inset: -40px; transform: translateZ(-80px); background: radial-gradient(circle, rgba(255,106,26,.22), transparent 60%); }
-  .scene-note { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--faint); }
+  /* ---------- hero: a real-time 3D chip that comes apart as you scroll ---------- */
+  .hero { position: relative; height: 420vh; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
+  .gl-ready #gl { opacity: 1; }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: max(var(--b2, 0), var(--b3, 0)); background: linear-gradient(90deg, rgba(18,16,14,.9), rgba(18,16,14,.55) 38%, transparent 62%); }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(18,16,14,.75)); }
+  .beat { position: absolute; z-index: 2; }
+  .b1 { left: 0; right: 0; bottom: 0; padding-bottom: clamp(28px, 5vh, 56px); opacity: var(--b1, 1); transform: translateY(calc((1 - var(--b1, 1)) * -40px)); }
+  .b1 .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .hero h1 { font-weight: 800; font-stretch: 68%; font-size: clamp(56px, 9.6vw, 168px); line-height: .86; letter-spacing: -.02em; text-wrap: balance; }
+  .hero h1 .fire { color: var(--ember); display: block; }
+  .b1-side p { color: var(--dim); font-size: clamp(16px, 1.2vw, 18px); max-width: 30em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .b2 { left: 0; right: 0; top: 18vh; opacity: var(--b2, 0); }
+  .b3 { left: 0; right: 0; top: 16vh; opacity: var(--b3, 0); transform: translateY(calc((1 - var(--b3, 0)) * 30px)); }
+  .cap { font-weight: 800; font-stretch: 68%; font-size: clamp(40px, 5.4vw, 92px); line-height: .9; letter-spacing: -.02em; }
+  .cap small { display: block; margin-top: 14px; font: 400 clamp(16px, 1.2vw, 18px)/1.55 "Archivo", sans-serif; letter-spacing: 0; color: var(--dim); max-width: 27em; }
+  .b3 .after { color: var(--ember); opacity: var(--b4, 0); }
+  .labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; overflow: visible; }
+  .leaders path { fill: none; stroke: rgba(237,231,221,.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .labels span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-weight: 650; font-size: 15px; margin-top: -11px; will-change: transform; }
+  .labels small { display: block; font-weight: 400; font-size: 13.5px; color: var(--dim); }
+  .cue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: 1px; height: 44px; margin-left: -.5px; background: linear-gradient(var(--ember), transparent); opacity: var(--b1, 1); transform-origin: top; animation: cue 2.2s ease-in-out infinite; }
+  @keyframes cue { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+  .no-gl .hero { height: auto; }
+  .no-gl .stage { height: auto; min-height: 100svh; }
+  .no-gl .b1 { position: relative; padding-top: 30vh; }
+  .no-gl .b2, .no-gl .b3, .no-gl .labels, .no-gl .cue { display: none; }
 
   /* ---------- reveal on scroll ---------- */
   .js [data-r] { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
@@ -169,8 +173,8 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; }
 
   @media (max-width: 1000px) {
-    .hero-grid, .cw { grid-template-columns: 1fr; }
-    .scene { height: 540px; }
+    .cw { grid-template-columns: 1fr; }
+    .b1 .wrap { grid-template-columns: 1fr; gap: 20px; }
     .sec > .wrap { grid-template-columns: 1fr; }
     .sec > .wrap > *, .sec > .wrap > .kicker { grid-column: 1; grid-row: auto; }
     .sec > .wrap > .kicker { padding: 0 0 12px; }
@@ -183,27 +187,22 @@
     .card + .card { border-top: 1px solid var(--line); }
   }
   @media (max-width: 720px) {
+    .labels small { display: none; }
+    .labels span { font-size: 13px; }
     .links a:not(.btn) { display: none; }
-    .scene { height: 420px; }
-    .chip { width: 200px; height: 200px; }
-    .l2 .die { left: 28px; top: 28px; width: 86px; height: 144px; }
-    .l2 .hbm { left: 124px; width: 48px; height: 30px; }
-    .l2 .hbm:nth-of-type(2) { top: 28px; } .l2 .hbm:nth-of-type(3) { top: 66px; } .l2 .hbm:nth-of-type(4) { top: 104px; } .l2 .hbm:nth-of-type(5) { top: 142px; }
-    .l1 .slab { inset: 14px; } .l3 .slab { inset: 20px; }
-    .tag { display: none; }
     .bank { grid-template-columns: 1fr auto; gap: 10px 16px; }
     .bank .cells { grid-column: 1 / -1; grid-row: 2; }
     .bank-mb { font-size: 26px; }
     .die { font-size: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .wafer { transition: none; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; }
     .js [data-r] { opacity: 1; transform: none; transition: none; }
-    .layer, .chip, .wafer { transition: none; }
   }
 </style>
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");(function(){try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))throw 0}catch(e){document.documentElement.classList.add("no-gl")}})();</script>
 </head>
 <body>
 
@@ -223,27 +222,31 @@
 </nav>
 
 <header class="hero" id="top">
-  <canvas id="sparks" aria-hidden="true"></canvas>
-  <div class="wrap hero-grid">
-    <div>
-      <h1 data-r><span>Long conversations fill GPUs.</span><span class="fire">We make them fit.</span></h1>
-      <p class="hero-sub" data-r style="--d:.2s">Every word an AI model reads leaves memory behind on the GPU. In long chats, documents and agent runs, that memory decides how many people one GPU can serve. Ember Silicon builds Text Memory to make it far smaller.</p>
-      <div class="ctas" data-r style="--d:.3s">
-        <a class="btn" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us</a>
-        <a class="btn ghost" href="#memory">See the measurement</a>
-      </div>
+  <div class="stage">
+    <canvas id="gl" role="img" aria-label="A 3D model of an AI chip package: lid, compute die, memory stacks, silicon interposer and package. It comes apart as you scroll."></canvas>
+    <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+    <div class="labels" id="labels" aria-hidden="true">
+      <span data-part="lid">Lid<small>Spreads the heat</small></span>
+      <span data-part="hbm">Memory stacks<small>Where a conversation's memory lives</small></span>
+      <span data-part="die">Compute die<small>Runs the model</small></span>
+      <span data-part="interposer">Silicon interposer<small>Wires the die to its memory</small></span>
+      <span data-part="substrate">Package<small>Connects to the board</small></span>
     </div>
 
-    <div class="scene" id="scene" role="img" aria-label="An AI chip pulled apart into its layers: package, silicon interposer, compute die with memory stacks, and lid">
-      <div class="chip" id="chip">
-        <div class="floor"></div>
-        <div class="layer l0" style="--i:0"><div class="slab"></div><span class="tag">Package</span></div>
-        <div class="layer l1" style="--i:1"><div class="slab"></div><span class="tag">Silicon interposer</span></div>
-        <div class="layer l2" style="--i:2"><div class="die"></div><div class="hbm"></div><div class="hbm"></div><div class="hbm"></div><div class="hbm"></div><span class="tag">Compute and memory<small>where conversations live</small></span></div>
-        <div class="layer l3" style="--i:3"><div class="slab"></div><span class="tag">Lid</span></div>
+    <div class="beat b1"><div class="wrap">
+      <h1>Long conversations fill GPUs. <span class="fire">We make them fit.</span></h1>
+      <div class="b1-side">
+        <p>Every word an AI model reads leaves memory behind on the GPU. In long chats, documents and agent runs, that memory decides how many people one GPU can serve. Ember Silicon builds Text Memory to make it far smaller.</p>
+        <div class="ctas">
+          <a class="btn" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us</a>
+          <a class="btn ghost" href="#memory">See the measurement</a>
+        </div>
       </div>
-      <p class="scene-note" id="scene-note">Move your pointer over the chip</p>
-    </div>
+    </div></div>
+
+    <div class="beat b2" aria-hidden="true"><div class="wrap"><p class="cap">Inside an AI chip<small>The model runs on the compute die. Everything it remembers about a conversation sits in the memory stacks beside it.</small></p></div></div>
+    <div class="beat b3" aria-hidden="true"><div class="wrap"><p class="cap">The memory fills first.<span class="after"><br>Text Memory needs about 14 times less.</span><small>In long conversations the memory stacks run out before the compute does. In early tests, Text Memory held the same conversation in about a fourteenth of the space.</small></p></div></div>
+    <span class="cue" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -379,55 +382,14 @@
     requestAnimationFrame(f);
   }
 
-  /* ---------- scroll progress, and the chip pulls further apart as you scroll ---------- */
-  const pbar = $("#pbar"), chip = $("#chip");
-  let baseGap = 0;
+  /* ---------- scroll progress, and the nav turns solid after the hero ---------- */
+  const pbar = $("#pbar"), nav = $(".nav"), heroEl = $("#top");
   function onScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     pbar.style.setProperty("--p", max > 0 ? scrollY / max : 0);
-    const extra = Math.min(1, scrollY / (innerHeight * .8));
-    chip.style.setProperty("--gap", (baseGap * (1 + extra * .8)) + "px");
+    nav.classList.toggle("solid", scrollY > heroEl.offsetHeight - innerHeight - 10);
   }
-  addEventListener("scroll", onScroll, { passive: true });
-
-  /* ---------- the exploded chip ---------- */
-  const scene = $("#scene");
-  function explode() { baseGap = innerWidth < 720 ? 44 : 62; chip.classList.add("open"); onScroll(); }
-  setTimeout(explode, reduce ? 0 : 600);
-  addEventListener("resize", () => { if (chip.classList.contains("open")) explode(); });
-  if (!fine) $("#scene-note").textContent = "";
-  if (fine && !reduce) {
-    scene.addEventListener("pointermove", e => {
-      const r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      chip.style.setProperty("--rz", (-40 + x * 34) + "deg"); chip.style.setProperty("--rx", (58 - y * 20) + "deg");
-    });
-    scene.addEventListener("pointerleave", () => { chip.style.setProperty("--rz", "-40deg"); chip.style.setProperty("--rx", "58deg"); });
-  }
-
-  /* ---------- ember sparks rising behind the hero ---------- */
-  const cv = $("#sparks"), cx = cv.getContext("2d");
-  let W = 0, H = 0, sparks = [], live = true;
-  function size() { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
-  function spawn(init) { return { x: Math.random() * W, y: init ? Math.random() * H : H + 10, r: Math.random() * 1.8 + .4, v: Math.random() * .6 + .25, w: Math.random() * 6.28, a: Math.random() * .6 + .3 }; }
-  function draw() {
-    if (!live) return;
-    cx.clearRect(0, 0, W, H);
-    cx.shadowBlur = 12; cx.shadowColor = "rgba(255,120,30,.9)";
-    for (const s of sparks) {
-      s.y -= s.v; s.w += .02; s.x += Math.sin(s.w) * .35;
-      const life = Math.max(0, s.y / H);
-      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28);
-      cx.fillStyle = `rgba(255,${120 + Math.round(80 * life)},40,${s.a * life})`; cx.fill();
-      if (s.y < -10) Object.assign(s, spawn(false));
-    }
-    requestAnimationFrame(draw);
-  }
-  if (!reduce) {
-    size(); for (let i = 0; i < 70; i++) sparks.push(spawn(true));
-    addEventListener("resize", size);
-    new IntersectionObserver(es => { const was = live; live = es[0].isIntersecting; if (live && !was) requestAnimationFrame(draw); }).observe(cv);
-    requestAnimationFrame(draw);
-  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* ---------- memory plate ---------- */
   const plate = $("#plate"), tok = $("#tok"), banks = $$(".bank");
@@ -513,5 +475,6 @@
   addEventListener("resize", () => { if (tlOn) tl.style.setProperty("--tp", railTo()); });
 })();
 </script>
+<script type="module" src="/hero3d.js"></script>
 </body>
 </html>
