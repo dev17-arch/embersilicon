@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const hero = document.getElementById("top");
 const canvas = document.getElementById("gl");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const BG = 0x12100e;
+const BG = 0x0b1020;
 const poster = location.search.includes("poster");
 if (poster) document.documentElement.classList.add("poster");
 
@@ -163,18 +163,18 @@ lid.rotation.order = "YXZ"; chip.add(lid);
 const ember = new THREE.PointLight(0xff6a1a, 0, 12, 2); ember.position.set(-1.35, 1, 0); top.add(ember);
 
 /* ---------------- floor, lights, embers ---------------- */
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: .62, metalness: .15 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x0e1528, roughness: .5, metalness: .2 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.14; floor.receiveShadow = true; scene.add(floor);
 
-const key = new THREE.DirectionalLight(0xffe2c4, 2.6);
+const key = new THREE.DirectionalLight(0xfff3ea, 2.5);
 key.position.set(-9, 16, 7); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -.0004;
 Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xa9b8ff, 1.3); rim.position.set(10, 6, -12); scene.add(rim);
-const fill = new THREE.HemisphereLight(0x3a3530, 0x0b0908, .5); scene.add(fill);
+const rim = new THREE.DirectionalLight(0x86a8ff, 1.9); rim.position.set(10, 6, -12); scene.add(rim);
+const fill = new THREE.HemisphereLight(0x2c3856, 0x06080e, .6); scene.add(fill);
 
-const N = 240, pos = new Float32Array(N * 3), speed = new Float32Array(N);
+const N = 140, pos = new Float32Array(N * 3), speed = new Float32Array(N);
 for (let i = 0; i < N; i++) { pos[i * 3] = rnd(-12, 12); pos[i * 3 + 1] = rnd(0, 14); pos[i * 3 + 2] = rnd(-12, 12); speed[i] = rnd(.006, .02); }
 const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
 const sprite = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,230,190,1)"); r.addColorStop(.25, "rgba(255,130,40,.9)"); r.addColorStop(1, "rgba(255,90,20,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });

@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://embersilicon.com/hero-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#12100e">
+<meta name="theme-color" content="#0b1020">
 <link rel="canonical" href="https://embersilicon.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,10 +21,10 @@
 <style>
   @font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block; }
 
-  /* Charcoal and one ember. Flat surfaces, hairlines, annotations like an engineering drawing. */
+  /* Deep navy and one ember. Flat surfaces, hairlines, annotations like an engineering drawing. */
   :root {
-    --bg: #12100e; --panel: #1a1714; --line: #2f2a25; --line-2: #4a433b;
-    --ink: #ede7dd; --dim: #a69d90; --faint: #756c61;
+    --bg: #0b1020; --panel: #111833; --line: #1d2540; --line-2: #2e3a5c;
+    --ink: #e9edf6; --dim: #9ba4ba; --faint: #667089;
     --ember: #ff6a1a; --ember-d: #e25510;
     --max: 1240px; --pad: clamp(20px, 4vw, 48px);
     --ease: cubic-bezier(.2,.7,.1,1);
@@ -61,23 +61,26 @@
   .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   .gl-ready #gl { opacity: 1; }
-  .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: max(var(--b2, 0), var(--b3, 0)); background: linear-gradient(90deg, rgba(18,16,14,.9), rgba(18,16,14,.55) 38%, transparent 62%); }
-  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(18,16,14,.75)); }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: max(var(--b2, 0), var(--b3, 0)); background: linear-gradient(90deg, rgba(11,16,32,.9), rgba(11,16,32,.55) 38%, transparent 62%); }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(11,16,32,.75)); }
   .beat { position: absolute; z-index: 2; }
   .b1 { left: 0; right: 0; bottom: 0; padding-bottom: clamp(28px, 5vh, 56px); opacity: var(--b1, 1); transform: translateY(calc((1 - var(--b1, 1)) * -40px)); }
-  .b1 .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-  .hero h1 { font-weight: 800; font-stretch: 68%; font-size: clamp(56px, 9.6vw, 168px); line-height: .86; letter-spacing: -.02em; text-wrap: balance; }
-  .hero h1 .fire { color: var(--ember); display: block; }
-  .b1-side p { color: var(--dim); font-size: clamp(16px, 1.2vw, 18px); max-width: 30em; }
+  .b1-main { max-width: 34rem; padding-bottom: clamp(36px, 7vh, 72px); }
+  .hero h1 { font-weight: 600; font-size: clamp(38px, 4.3vw, 66px); line-height: 1.04; letter-spacing: -.035em; }
+  .lede { margin-top: 20px; color: var(--dim); font-size: clamp(17px, 1.25vw, 19px); max-width: 30em; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+  .facts div { padding: 18px 20px 0 0; font-size: 14px; color: var(--faint); line-height: 1.45; }
+  .facts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .facts b { display: block; color: var(--ink); font-size: 17px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 2px; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
   .b2 { left: 0; right: 0; top: 18vh; opacity: var(--b2, 0); }
   .b3 { left: 0; right: 0; top: 16vh; opacity: var(--b3, 0); transform: translateY(calc((1 - var(--b3, 0)) * 30px)); }
-  .cap { font-weight: 800; font-stretch: 68%; font-size: clamp(40px, 5.4vw, 92px); line-height: .9; letter-spacing: -.02em; }
+  .cap { font-weight: 600; font-size: clamp(30px, 3.3vw, 50px); line-height: 1.08; letter-spacing: -.03em; }
   .cap small { display: block; margin-top: 14px; font: 400 clamp(16px, 1.2vw, 18px)/1.55 "Archivo", sans-serif; letter-spacing: 0; color: var(--dim); max-width: 27em; }
   .b3 .after { color: var(--ember); opacity: var(--b4, 0); }
   .labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .leaders { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; overflow: visible; }
-  .leaders path { fill: none; stroke: rgba(237,231,221,.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .leaders path { fill: none; stroke: rgba(233,237,246,.5); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .labels span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-weight: 650; font-size: 15px; margin-top: -11px; will-change: transform; }
   .labels small { display: block; font-weight: 400; font-size: 13.5px; color: var(--dim); }
   .cue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: 1px; height: 44px; margin-left: -.5px; background: linear-gradient(var(--ember), transparent); opacity: var(--b1, 1); transform-origin: top; animation: cue 2.2s ease-in-out infinite; }
@@ -85,7 +88,7 @@
   .poster .beat, .poster .cue, .poster .nav, .poster .stage::after { display: none !important; }
   .poster #gl { transition: none; }
   .no-gl .stage { background: url("/hero-poster.jpg") 78% 30% / cover no-repeat; }
-  .no-gl .stage::before { opacity: 1; background: linear-gradient(90deg, rgba(18,16,14,.92), rgba(18,16,14,.6) 45%, rgba(18,16,14,.1) 75%), linear-gradient(0deg, rgba(18,16,14,.9), transparent 50%); }
+  .no-gl .stage::before { opacity: 1; background: linear-gradient(90deg, rgba(11,16,32,.92), rgba(11,16,32,.6) 45%, rgba(11,16,32,.1) 75%), linear-gradient(0deg, rgba(11,16,32,.9), transparent 50%); }
   .no-gl .hero { height: auto; }
   .no-gl .stage { height: auto; min-height: 100svh; }
   .no-gl .b1 { position: relative; padding-top: 30vh; }
@@ -116,10 +119,10 @@
   .bank-mb small { font-size: .5em; color: var(--dim); margin-left: 4px; font-weight: 600; }
   .bank.tm .bank-mb { color: var(--ember); }
   .cells { display: grid; grid-template-columns: repeat(var(--cols, 48), 1fr); gap: 3px; }
-  .cell { aspect-ratio: 1; background: #221e1a; }
-  .bank.std .cell.on { background: #9c9387; transition: background-color .8s; }
+  .cell { aspect-ratio: 1; background: #18203a; }
+  .bank.std .cell.on { background: #8b95ad; transition: background-color .8s; }
   .bank.tm .cell.on { background: var(--ember); transition: background-color .8s; }
-  .cell.hot { background: #fff8ee !important; transition: none !important; }
+  .cell.hot { background: #ffffff !important; transition: none !important; }
   .plate-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
   .plate-foot p { font-size: 14.5px; color: var(--faint); max-width: 54em; }
 
@@ -144,7 +147,7 @@
   .die { appearance: none; border: 0; margin: 0; padding: 5px; border-radius: 1px; cursor: pointer; display: flex; align-items: flex-end; text-align: left; overflow: hidden; font: 600 10.5px/1.1 "Archivo", sans-serif; color: #2a1000; background: var(--ember); transition: transform .3s var(--ease), background-color .2s; }
   .die:hover, .die[aria-pressed="true"] { transform: translateZ(20px); background: #ffd2b5; }
   .die.fail { color: var(--ember); background: transparent; box-shadow: inset 0 0 0 1.5px var(--ember); background-image: repeating-linear-gradient(135deg, rgba(255,106,26,.45) 0 1.5px, transparent 1.5px 6px); }
-  .stat-big { font-weight: 740; font-size: clamp(60px, 7.4vw, 108px); line-height: .9; letter-spacing: -.045em; }
+  .stat-big { font-weight: 600; font-size: clamp(52px, 5.6vw, 84px); line-height: .95; letter-spacing: -.04em; }
   .stat-big .of { color: var(--faint); font-size: .45em; letter-spacing: -.02em; margin: 0 .2em; }
   .stat-sub { margin-top: 14px; font-size: 18px; color: var(--dim); max-width: 24em; }
   .legend { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 20px; font-size: 14.5px; color: var(--dim); }
@@ -180,7 +183,8 @@
 
   @media (max-width: 1000px) {
     .cw { grid-template-columns: 1fr; }
-    .b1 .wrap { grid-template-columns: 1fr; gap: 20px; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
     .sec > .wrap { grid-template-columns: 1fr; }
     .sec > .wrap > *, .sec > .wrap > .kicker { grid-column: 1; grid-row: auto; }
     .sec > .wrap > .kicker { padding: 0 0 12px; }
@@ -193,6 +197,8 @@
     .card + .card { border-top: 1px solid var(--line); }
   }
   @media (max-width: 720px) {
+    .facts div { font-size: 13px; padding-top: 14px; } .facts b { font-size: 15px; }
+    .facts div:nth-child(n+3) { display: none; }
     .labels small { display: none; }
     .labels span { font-size: 13px; }
     .links a:not(.btn) { display: none; }
@@ -239,16 +245,22 @@
       <span data-part="substrate">Package<small>Connects to the board</small></span>
     </div>
 
-    <div class="beat b1"><div class="wrap">
-      <h1>Long conversations fill GPUs. <span class="fire">We make them fit.</span></h1>
-      <div class="b1-side">
-        <p>Every word an AI model reads leaves memory behind on the GPU. In long chats, documents and agent runs, that memory decides how many people one GPU can serve. Ember Silicon builds Text Memory to make it far smaller.</p>
+    <div class="beat b1">
+      <div class="wrap"><div class="b1-main">
+        <h1>Memory for long&#8209;context AI</h1>
+        <p class="lede">Ember Silicon builds Text Memory, which lets a GPU hold long conversations in a fraction of the memory they need today.</p>
         <div class="ctas">
           <a class="btn" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us</a>
           <a class="btn ghost" href="#memory">See the measurement</a>
         </div>
-      </div>
-    </div></div>
+      </div></div>
+      <div class="wrap"><div class="facts">
+        <div><b>About 14 times less</b>GPU memory per conversation in early tests</div>
+        <div><b>1B parameters</b>Largest model tested, at 16,384 tokens</div>
+        <div><b>300 of 300</b>Hardware tests passed on an FPGA prototype</div>
+        <div><b>19 of 20</b>Chip designs passed by Chipwright, our design agent</div>
+      </div></div>
+    </div>
 
     <div class="beat b2" aria-hidden="true"><div class="wrap"><p class="cap">Inside an AI chip<small>The model runs on the compute die. Everything it remembers about a conversation sits in the memory stacks beside it.</small></p></div></div>
     <div class="beat b3" aria-hidden="true"><div class="wrap"><p class="cap">The memory fills first.<span class="after"><br>Text Memory needs about 14 times less.</span><small>In long conversations the memory stacks run out before the compute does. In early tests, Text Memory held the same conversation in about a fourteenth of the space.</small></p></div></div>
