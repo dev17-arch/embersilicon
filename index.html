@@ -9,6 +9,8 @@
 <meta property="og:description" content="Long conversations fill GPUs. We make them fit.">
 <meta property="og:url" content="https://embersilicon.com/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://embersilicon.com/hero-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12100e">
 <link rel="canonical" href="https://embersilicon.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -80,6 +82,10 @@
   .labels small { display: block; font-weight: 400; font-size: 13.5px; color: var(--dim); }
   .cue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: 1px; height: 44px; margin-left: -.5px; background: linear-gradient(var(--ember), transparent); opacity: var(--b1, 1); transform-origin: top; animation: cue 2.2s ease-in-out infinite; }
   @keyframes cue { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+  .poster .beat, .poster .cue, .poster .nav, .poster .stage::after { display: none !important; }
+  .poster #gl { transition: none; }
+  .no-gl .stage { background: url("/hero-poster.jpg") 78% 30% / cover no-repeat; }
+  .no-gl .stage::before { opacity: 1; background: linear-gradient(90deg, rgba(18,16,14,.92), rgba(18,16,14,.6) 45%, rgba(18,16,14,.1) 75%), linear-gradient(0deg, rgba(18,16,14,.9), transparent 50%); }
   .no-gl .hero { height: auto; }
   .no-gl .stage { height: auto; min-height: 100svh; }
   .no-gl .b1 { position: relative; padding-top: 30vh; }

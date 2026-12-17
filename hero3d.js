@@ -12,11 +12,13 @@ const hero = document.getElementById("top");
 const canvas = document.getElementById("gl");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const BG = 0x12100e;
+const poster = location.search.includes("poster");
+if (poster) document.documentElement.classList.add("poster");
 
 await document.fonts.ready;
 
 /* ---------------- renderer, scene, camera ---------------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: poster });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
