@@ -3,237 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ember Silicon · Memory for long-context AI</title>
-<meta name="description" content="Ember Silicon builds Text Memory, a way for AI models to hold long conversations with far less GPU memory per user, and Chipwright, an AI agent that designs and checks chip blocks.">
+<title>Ember Silicon: memory for long-context AI</title>
+<meta name="description" content="Ember Silicon builds Text Memory, a way for AI models to hold long conversations in far less GPU memory, and Chipwright, an AI agent that designs and checks chip blocks.">
 <meta property="og:title" content="Ember Silicon">
-<meta property="og:description" content="Memory for long-context AI. Text Memory and Chipwright, from Dubai.">
+<meta property="og:description" content="Long conversations fill GPUs. We make them fit.">
 <meta property="og:url" content="https://embersilicon.com/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0d0e10">
+<meta name="theme-color" content="#f3c23d">
 <link rel="canonical" href="https://embersilicon.com/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ember Silicon","url":"https://embersilicon.com/","email":"devvratpathak.dp@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"founder":{"@type":"Person","name":"Devvrat Pathak"}}</script>
 <style>
-  /* Fonts are hosted here and preloaded; "optional" means text never swaps font or jumps after it appears. */
-  @font-face { font-family: "Geist"; src: url("/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: optional; }
-  @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: optional; }
+  /* Archivo has a width axis. The page uses it on purpose: wide type for what grows, narrow type for what we shrink. */
+  @font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block; }  /* preloaded, so text appears once, in the right font */
+
   :root {
-    --bg: #ecebe7; --bg-2: #e3e2dd; --ink: #0d0e10; --ink-2: #5a5d63; --ink-3: #8c8f94;
-    --rule: rgba(13,14,16,.13); --accent: #e4531c; --pass: #157f4f;
-    --dark: #0d0e10; --dark-2: #17191c; --dark-ink: #e9e8e3; --dark-dim: #82868c; --dark-rule: rgba(233,232,227,.12);
-    --max: 1180px; --pad: 32px;
-    /* one set of spacing, border and corner rules used everywhere */
-    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 56px; --s6: 96px;
-    --r-box: 14px; --r-pill: 999px; --line: 1px solid var(--rule); --line-dark: 1px solid var(--dark-rule); --nav-h: 60px;
+    --litho:  #f3c23d;   /* the yellow light of a chip fab's lithography room */
+    --oxide:  #1b1f4b;   /* deep silicon-oxide blue: ink and the dark section */
+    --oxide-2:#262b62;
+    --wafer:  #d9dce3;   /* bare wafer grey */
+    --mist:   #f1f2f5;
+    --dim:    #474c80;   /* secondary text on light grounds */
+    --dim-y:  #3d4277;   /* secondary text on yellow */
+    --dim-o:  #aeb3da;   /* secondary text on oxide */
+
+    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: clamp(80px, 11vw, 152px);
+    --max: 1240px; --pad: clamp(20px, 4vw, 48px);
+    --t-body: 18px; --t-small: 15px; --t-lead: clamp(20px, 1.6vw, 23px);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  [id] { scroll-margin-top: calc(var(--nav-h) + var(--s2)); }   /* links and the back button land on the heading, not under the bar */
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; text-decoration: none; }
+  body { margin: 0; background: var(--wafer); color: var(--oxide); font: 400 var(--t-body)/1.55 "Archivo", system-ui, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  a { color: inherit; }
+  p { margin: 0; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
-  .tag { font: 500 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .dark .tag { color: var(--dark-dim); }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .wide   { font-stretch: 125%; }
+  .narrow { font-stretch: 62%; }
 
-  .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: var(--line); }
-  .nav .wrap { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
-  .brand svg { width: 22px; height: 22px; }
-  .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; color: var(--ink-2); }
-  .nav-links a:hover { color: var(--ink); }
-  .btn { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; border-radius: var(--r-pill); transition: transform .2s ease, background .2s ease; }
-  .btn:hover { transform: translateY(-1px); background: #000; }
-  .btn.sm { height: 36px; padding: 0 14px; font-size: 13px; }
-  .btn .arr { transition: transform .2s ease; }
-  .btn:hover .arr { transform: translateX(3px); }
-  .btn.light { background: var(--dark-ink); color: var(--ink); }
-  .btn.light:hover { background: #fff; }
-  .link { font-size: 14px; color: var(--ink-2); border-bottom: var(--line); padding-bottom: 2px; }
-  .link:hover { color: var(--ink); border-color: var(--ink); }
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; height: 50px; padding: 0 24px; border-radius: 3px; border: 0; font: 650 16px/1 "Archivo", sans-serif; font-stretch: 108%; text-decoration: none; cursor: pointer; background: var(--oxide); color: var(--litho); transition: background-color .15s; }
+  .btn:hover { background: var(--oxide-2); }
+  .btn.ghost { background: transparent; color: var(--oxide); box-shadow: inset 0 0 0 2px var(--oxide); }
+  .btn.ghost:hover { background: rgba(27,31,75,.08); }
 
-  .hero { padding: 104px 0 88px; }
-  .hero h1 { font-weight: 500; font-size: clamp(44px, 7.4vw, 100px); line-height: .96; letter-spacing: -.045em; margin: 26px 0 0; max-width: 11em; text-wrap: balance; }
-  .hero h1 .soft { color: var(--ink-3); }
-  .hero-foot { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; margin-top: 44px; }
-  .hero-foot p { font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 34em; margin: 0; }
-  .hero-ctas { display: flex; align-items: center; gap: 22px; }
+  /* ---------- hero ---------- */
+  .hero { background: var(--litho); padding-bottom: var(--s5); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 84px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 750; font-size: 19px; font-stretch: 112%; letter-spacing: -.01em; }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  .links { display: flex; align-items: center; gap: 30px; font-size: 16px; font-weight: 500; }
+  .links a:not(.btn) { text-decoration: none; }
+  .links a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .links .btn { height: 42px; padding: 0 18px; font-size: 15px; }
 
-  section { padding: var(--s6) 0; border-top: var(--line); }
-  .dark { background: var(--dark); color: var(--dark-ink); border-top: 0; }
-  .head { display: grid; grid-template-columns: 220px 1fr; gap: var(--s4); margin-bottom: var(--s5); }
-  .head h2 { font-weight: 500; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.02; letter-spacing: -.035em; margin: 0; max-width: 14em; text-wrap: balance; }
-  .head p { grid-column: 2; font-size: 18px; color: var(--ink-2); max-width: 38em; margin: 18px 0 0; }
-  .dark .head p { color: var(--dark-dim); }
+  .hero h1 { margin: clamp(40px, 5.5vw, 80px) 0 0; font-weight: 820; line-height: .86; letter-spacing: -.025em; font-size: clamp(30px, 8.6vw, 128px); }
+  .hero h1 span { display: block; }
+  .hero h1 .narrow { letter-spacing: -.01em; margin-top: .06em; }
+  .hero-text { display: grid; grid-template-columns: minmax(0, 36em) auto; gap: var(--s4); align-items: end; justify-content: space-between; margin-top: clamp(32px, 4vw, 56px); }
+  .hero-text p { font-size: var(--t-lead); line-height: 1.5; color: var(--dim-y); max-width: 34em; }
 
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: var(--line); border-radius: var(--r-box); overflow: hidden; }
-  .dark .cards { background: var(--dark-rule); border-color: var(--dark-rule); }
-  .card { background: var(--bg); padding: var(--s3); }
-  .dark .card { background: var(--dark); }
-  .card .n { font: 500 12px/1 "Geist Mono", monospace; color: var(--accent); }
-  .card h3 { font-weight: 500; font-size: 21px; letter-spacing: -.02em; margin: 18px 0 10px; }
-  .card p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
-  .dark .card p { color: var(--dark-dim); }
+  /* the memory plate: one conversation's working memory, drawn as cells */
+  .plate { margin-top: clamp(48px, 6vw, 80px); border-top: 2px solid var(--oxide); padding-top: var(--s3); }
+  .plate-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); }
+  .plate-head h2 { margin: 0; font-size: 17px; font-weight: 650; font-stretch: 108%; }
+  .tokens { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--dim-y); }
+  .tokens b { color: var(--oxide); font-weight: 700; }
+  .bank { display: grid; grid-template-columns: 190px 1fr 110px; gap: var(--s3); align-items: center; padding: 14px 0; }
+  .bank + .bank { border-top: 1px solid rgba(27,31,75,.18); }
+  .bank-name { font-weight: 650; font-size: 17px; }
+  .bank-mb { text-align: right; font-weight: 800; font-size: 30px; font-stretch: 112%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; opacity: 0; transition: opacity .4s; }
+  .bank-mb small { font-size: .55em; font-weight: 600; margin-left: 3px; }
+  .plate.done .bank-mb { opacity: 1; }
+  .cells { display: grid; grid-template-columns: repeat(var(--cols, 48), 1fr); gap: 3px; }
+  .cell { aspect-ratio: 1; background: rgba(27,31,75,.13); border-radius: 1px; }
+  .cell.on { background: var(--oxide); transition: background-color .7s ease-out; }
+  .cell.hot { background: #fffaf0; transition: none; }      /* a new cell lands hot, like an ember, then cools */
+  .plate-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-top: var(--s3); flex-wrap: wrap; }
+  .plate-foot p { font-size: var(--t-small); line-height: 1.5; color: var(--dim-y); max-width: 54em; }
+  .plate-foot .btn { height: 40px; padding: 0 16px; font-size: 14px; flex: none; }
 
-  .meter { margin-top: var(--s5); display: grid; grid-template-columns: 220px 1fr; gap: var(--s4); align-items: center; }
-  .bars { display: grid; gap: 14px; }
-  .bar { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; font-size: 14px; color: var(--dark-dim); }
-  .bar .track { height: 14px; background: var(--dark-2); border-radius: var(--r-pill); overflow: hidden; }
-  .bar .fill { height: 100%; border-radius: var(--r-pill); background: var(--dark-dim); }
-  .bar.ember .fill { background: var(--accent); }
-  .note { font-size: 13.5px; color: var(--dark-dim); margin: 22px 0 0; max-width: 52em; }
+  /* ---------- sections ---------- */
+  .sec { padding: var(--s6) 0; }
+  .sec-oxide { background: var(--oxide); color: var(--mist); }
+  .sec-litho { background: var(--litho); }
+  .lead { font-size: var(--t-lead); line-height: 1.5; max-width: 33em; }
 
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: var(--line); border-radius: var(--r-box); overflow: hidden; }
-  .stat { background: var(--bg); padding: var(--s3); }
-  .stat .big { font-weight: 500; font-size: clamp(44px, 5.4vw, 72px); letter-spacing: -.045em; line-height: 1; }
-  .stat .big small { font-size: .45em; color: var(--ink-3); letter-spacing: -.02em; }
-  .stat p { margin: 12px 0 0; color: var(--ink-2); font-size: 15px; }
-  .fine { font-size: 13.5px; color: var(--ink-3); margin: 20px 0 0; max-width: 56em; }
+  /* Text Memory: narrow name in a narrow column */
+  .tm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .tm h2 { margin: 0; font-weight: 830; font-size: clamp(72px, 13vw, 196px); line-height: .8; letter-spacing: -.015em; position: sticky; top: 32px; }
+  .tm h2 span { display: block; }
+  .uses { margin: var(--s5) 0 0; display: grid; gap: 0; }
+  .uses div { display: grid; grid-template-columns: 15em 1fr; gap: var(--s3); padding: 22px 0; border-top: 1px solid rgba(27,31,75,.2); }
+  .uses dt { font-weight: 700; font-size: 19px; font-stretch: 106%; }
+  .uses dd { margin: 0; color: var(--dim); }
+  .open { margin-top: var(--s5); padding: var(--s3) var(--s3) var(--s3) 22px; border-left: 4px solid var(--oxide); background: rgba(255,255,255,.45); }
+  .open h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+  .open p { color: var(--dim); font-size: 17px; }
 
-  .status { display: grid; gap: 0; border-top: var(--line); }
-  .row { display: grid; grid-template-columns: 220px 1fr auto; gap: var(--s4); padding: var(--s3) 0; border-bottom: var(--line); align-items: baseline; }
-  .row h3 { margin: 0; font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
-  .row p { margin: 0; color: var(--ink-2); }
-  .pill { font: 500 11.5px/1 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; padding: 7px 10px; border-radius: var(--r-pill); border: var(--line); color: var(--ink-2); white-space: nowrap; }
-  .pill.done { color: var(--pass); border-color: color-mix(in srgb, var(--pass) 40%, transparent); }
-  .pill.now { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  /* Chipwright: the benchmark drawn as a wafer map */
+  .cw-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); }
+  .cw-head .lead { grid-column: 2; margin-top: var(--s4); }
+  .cw-head h2 { margin: 0; font-weight: 830; font-size: clamp(64px, 10.5vw, 164px); line-height: .82; letter-spacing: -.03em; color: var(--litho); grid-column: 1 / -1; }
+  .cw-head .lead { color: var(--dim-o); }
+  .cw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: var(--s5); }
+  .wafer { position: relative; width: min(100%, 520px); aspect-ratio: 1; justify-self: center; border-radius: 50%; background: var(--oxide-2); box-shadow: inset 0 0 0 1px rgba(241,242,245,.14); }
+  .wafer::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: 18px; height: 10px; margin-left: -9px; background: var(--oxide); border-radius: 9px 9px 0 0; } /* the wafer's notch */
+  .dies { position: absolute; left: 20.6%; top: 5.9%; width: 58.8%; height: 88.2%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr); gap: 5px; }
+  .die { appearance: none; border: 0; margin: 0; padding: 4px; border-radius: 2px; background: var(--litho); color: var(--oxide); font: 600 11px/1.1 "Archivo", sans-serif; font-stretch: 85%; cursor: pointer; display: flex; align-items: flex-end; justify-content: flex-start; text-align: left; overflow: hidden; transition: background-color .12s; }
+  .die:hover, .die[aria-pressed="true"] { background: var(--mist); }
+  .die.fail { background: transparent; color: var(--litho); box-shadow: inset 0 0 0 2px var(--litho); background-image: repeating-linear-gradient(135deg, rgba(243,194,61,.35) 0 2px, transparent 2px 7px); }
+  .die.fail:hover, .die.fail[aria-pressed="true"] { background-color: rgba(243,194,61,.18); }
+  .die:focus-visible { outline: 3px solid var(--mist); outline-offset: 2px; }
 
-  .contact { padding: 120px 0; }
-  .contact h2 { font-weight: 500; font-size: clamp(38px, 6vw, 80px); line-height: .98; letter-spacing: -.045em; margin: 22px 0 0; max-width: 12em; text-wrap: balance; }
-  .contact p { font-size: 18px; color: var(--dark-dim); max-width: 36em; margin: 26px 0 36px; }
+  .result { font-weight: 830; font-size: clamp(56px, 7vw, 104px); line-height: .9; letter-spacing: -.03em; color: var(--litho); font-stretch: 112%; }
+  .result-sub { margin-top: var(--s2); font-size: var(--t-lead); max-width: 22em; }
+  .readout { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid rgba(241,242,245,.22); min-height: 132px; }
+  .readout .name { font-weight: 700; font-size: 22px; font-stretch: 106%; color: var(--mist); }
+  .readout .facts { margin-top: 6px; color: var(--dim-o); font-variant-numeric: tabular-nums; }
+  .readout .hint { color: var(--dim-o); }
+  .legend { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s3); font-size: var(--t-small); color: var(--dim-o); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 14px; height: 14px; border-radius: 2px; background: var(--litho); display: inline-block; }
+  .legend i.f { background: transparent; box-shadow: inset 0 0 0 2px var(--litho); }
+  .rig { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid rgba(241,242,245,.22); color: var(--dim-o); font-size: var(--t-small); max-width: 60em; }
 
-  footer { background: var(--dark); color: var(--dark-dim); border-top: var(--line-dark); font-size: 13.5px; }
-  footer .wrap { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  /* Progress: a real sequence, so it is drawn as a track */
+  .pg-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s4); flex-wrap: wrap; }
+  .pg-head h2 { margin: 0; font-weight: 830; font-size: clamp(48px, 7vw, 104px); line-height: .86; letter-spacing: -.03em; }
+  .pg-head p { color: var(--dim); max-width: 26em; }
+  .track { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s3); position: relative; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: rgba(27,31,75,.22); }
+  .track li { position: relative; padding-top: 40px; }
+  .track li::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; border-radius: 2px; background: var(--wafer); box-shadow: inset 0 0 0 2px var(--oxide); }
+  .track li.done::before { background: var(--oxide); }
+  .track li.now::before { background: var(--litho); box-shadow: inset 0 0 0 2px var(--oxide), 0 0 0 5px rgba(243,194,61,.45); }
+  .track .state { font-size: 14px; font-weight: 650; color: var(--dim); }
+  .track h3 { margin: 4px 0 8px; font-size: 20px; font-weight: 720; font-stretch: 104%; line-height: 1.2; }
+  .track p { font-size: 16px; color: var(--dim); }
 
-  @media (max-width: 860px) {
-    :root { --pad: 20px; }
-    .nav-links a:not(.btn) { display: none; }
-    .hero { padding: 64px 0 64px; }
-    .hero-foot { grid-template-columns: 1fr; }
-    .head, .meter { grid-template-columns: 1fr; gap: 14px; }
-    .head p { grid-column: 1; }
-    .cards, .stats { grid-template-columns: 1fr; }
-    .bar { grid-template-columns: 1fr; gap: 8px; }
-    .row { grid-template-columns: 1fr; gap: 8px; }
-    .row .pill { justify-self: start; }
-    section { padding: 72px 0; }
-    footer .wrap { flex-direction: column; justify-content: center; height: auto; padding: 22px var(--pad); }
+  /* Contact */
+  .contact h2 { margin: 0; font-weight: 830; font-size: clamp(30px, 8.6vw, 128px); line-height: .86; letter-spacing: -.025em; }
+  .contact h2 span { display: block; }
+  .contact-row { display: grid; grid-template-columns: minmax(0, 34em) auto; gap: var(--s4); justify-content: space-between; align-items: end; margin-top: clamp(32px, 4vw, 56px); }
+  .contact-row p { font-size: var(--t-lead); color: var(--dim-y); }
+  .contact-cta { display: grid; gap: 12px; justify-items: start; }
+  .contact-cta .addr { font-size: var(--t-small); color: var(--dim-y); }
+
+  footer { background: var(--oxide); color: var(--dim-o); font-size: var(--t-small); }
+  footer .wrap { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; }
+
+  @media (max-width: 960px) {
+    .tm, .cw-head, .cw { grid-template-columns: 1fr; }
+    .cw-head .lead { grid-column: 1; }
+    .tm h2 { position: static; }
+    .track { grid-template-columns: 1fr; gap: 0; }
+    .track::before { left: 8px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .track li { padding: 0 0 var(--s4) 44px; }
+    .track li:last-child { padding-bottom: 0; }
+  }
+  @media (max-width: 720px) {
+    .links a:not(.btn) { display: none; }
+    .hero-text, .contact-row { grid-template-columns: 1fr; }
+    .bank { grid-template-columns: 1fr auto; gap: 10px 16px; }
+    .bank .cells { grid-column: 1 / -1; grid-row: 2; }
+    .bank-mb { font-size: 24px; }
+    .uses div { grid-template-columns: 1fr; gap: 4px; }
+    .die { font-size: 0; }   /* names move to the readout on small screens */
+    .hero h1 { font-size: 9.4vw; }
+    .contact h2 { font-size: 8.9vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .cell.on, .bank-mb { transition: none; }
   }
 </style>
 </head>
 <body>
 
-<nav class="nav">
+<header class="hero">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Ember Silicon home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0d0e10"/><path d="M12 5.5c2.6 2.4 4.2 4.6 4.2 7.1A4.2 4.2 0 0 1 12 16.8a4.2 4.2 0 0 1-4.2-4.2c0-1.5.6-2.7 1.6-3.8.2 1.2.9 2 1.9 2.4-.3-2 .2-3.9.7-5.7Z" fill="#e4531c"/></svg>
-      Ember Silicon
-    </a>
-    <div class="nav-links">
-      <a href="#text-memory">Text Memory</a>
-      <a href="#chipwright">Chipwright</a>
-      <a href="#progress">Progress</a>
-      <a class="btn sm" href="#contact">Get in touch</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="tag">Ember Silicon · Dubai</div>
-    <h1>Memory for long&#8209;context AI. <span class="soft">More conversations on every GPU.</span></h1>
-    <div class="hero-foot">
-      <p>Every word an AI model reads leaves behind memory on the GPU. Long chats, documents and agent histories fill it fast, and that limits how many people one GPU can serve. Ember Silicon is building Text Memory to shrink that memory, and Chipwright, an AI agent that designs and checks chip blocks, which we plan to use for the hardware that runs it.</p>
-      <div class="hero-ctas">
-        <a class="btn" href="#contact">Get in touch <span class="arr">&rarr;</span></a>
-        <a class="link" href="#text-memory">How it helps</a>
+    <nav class="bar" aria-label="Main">
+      <a class="brand" href="/" aria-label="Ember Silicon home">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="3" fill="#1b1f4b"/><path d="M14 5.5c3.1 2.8 5 5.4 5 8.4a5 5 0 0 1-10 0c0-1.8.7-3.2 1.9-4.5.2 1.4 1.1 2.4 2.3 2.8-.4-2.4.2-4.6.8-6.7Z" fill="#f3c23d"/></svg>
+        Ember Silicon
+      </a>
+      <div class="links">
+        <a href="#text-memory">Text Memory</a>
+        <a href="#chipwright">Chipwright</a>
+        <a href="#progress">Progress</a>
+        <a class="btn" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us</a>
       </div>
+    </nav>
+
+    <h1><span class="wide">Long conversations fill&nbsp;GPUs.</span><span class="narrow">We make them fit.</span></h1>
+
+    <div class="hero-text">
+      <p>Every word an AI model reads leaves memory behind on the GPU. In long chats, documents and agent runs, that memory decides how many people one GPU can serve. Ember Silicon builds Text Memory to make it far smaller.</p>
     </div>
+
+    <figure class="plate" id="plate" style="margin-left:0;margin-right:0;margin-bottom:0">
+      <div class="plate-head">
+        <h2>Memory for one conversation</h2>
+        <span class="tokens" aria-hidden="true"><b id="tok">16,384</b> tokens read</span>
+      </div>
+      <div class="bank" data-mb="676">
+        <span class="bank-name">Standard memory</span>
+        <div class="cells" role="img" aria-label="Standard memory: 676 megabytes"></div>
+        <span class="bank-mb">676<small>MB</small></span>
+      </div>
+      <div class="bank" data-mb="49">
+        <span class="bank-name">Text Memory</span>
+        <div class="cells" role="img" aria-label="Text Memory: 49 megabytes, about 14 times less"></div>
+        <span class="bank-mb">49<small>MB</small></span>
+      </div>
+      <figcaption class="plate-foot">
+        <p>Early research result from one test run: a 1-billion-parameter research model, 16,384 tokens, 32 users at once. Text quality is close to standard memory but not yet equal.</p>
+        <button class="btn ghost" type="button" id="replay">Replay</button>
+      </figcaption>
+    </figure>
   </div>
 </header>
 
-<section class="dark" id="text-memory">
-  <div class="wrap">
-    <div class="head">
-      <div class="tag">Text Memory</div>
-      <div>
-        <h2>The memory bill grows with every word. We are making it smaller.</h2>
-        <p>When a model holds a long conversation open, it keeps a working memory for every word so far. At long lengths that memory, not the model, is what decides how many users fit on a GPU. Text Memory is our technology for storing long conversations in far less GPU memory, so one card can keep many more of them open at once.</p>
+<main>
+<section class="sec" id="text-memory">
+  <div class="wrap tm">
+    <h2 class="narrow"><span>Text</span><span>Memory</span></h2>
+    <div>
+      <p class="lead">When a model keeps a conversation open, it stores working memory for every word so far. At long lengths, that memory fills the GPU before the model does. Text Memory stores the same conversation in far less space, so one card can keep many more conversations open at once.</p>
+      <dl class="uses">
+        <div><dt>For long chats and agents</dt><dd>Assistants and agents that keep hours of history, tool results and documents in view.</dd></div>
+        <div><dt>More users on each GPU</dt><dd>Less memory per conversation means more conversations on the hardware you already run.</dd></div>
+        <div><dt>Made with chips in mind</dt><dd>Designed to run on today's GPUs, and later in dedicated hardware.</dd></div>
+      </dl>
+      <div class="open">
+        <h3>What isn't solved yet</h3>
+        <p>Recalling exact details from far back in a conversation is still weaker than with standard memory. Closing that gap is our work right now, so the numbers above are research results, not product claims.</p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="cards">
-      <div class="card"><div class="n">01</div><h3>Long chats and agents</h3><p>Assistants and agents that keep hours of history, tool results and documents in view.</p></div>
-      <div class="card"><div class="n">02</div><h3>More users per GPU</h3><p>Less memory per conversation means more conversations held open on the same hardware.</p></div>
-      <div class="card"><div class="n">03</div><h3>Built for silicon</h3><p>Designed from the start to run on today's GPUs and, later, in dedicated hardware.</p></div>
+<section class="sec sec-oxide" id="chipwright">
+  <div class="wrap">
+    <div class="cw-head">
+      <h2>Chipwright</h2>
+      <p class="lead">Describe a chip block in plain words. Chipwright writes the tests first, then the Verilog, and keeps going until the simulator agrees. It runs on one gaming PC, so designs never leave your machine. We plan to use it to build the hardware for Text Memory.</p>
     </div>
 
-    <div class="meter">
-      <div class="tag">Early research result</div>
+    <div class="cw">
+      <div class="wafer" role="group" aria-label="Benchmark results drawn as a wafer: 20 design tasks">
+        <div class="dies" id="dies"></div>
+      </div>
       <div>
-        <div class="bars" role="img" aria-label="Memory per long conversation: standard memory 676 MB, Text Memory 49 MB">
-          <div class="bar"><span>Standard memory</span><div class="track"><div class="fill" style="width:100%"></div></div></div>
-          <div class="bar ember"><span>Text Memory</span><div class="track"><div class="fill" style="width:7.3%"></div></div></div>
+        <div class="result">19 of 20</div>
+        <p class="result-sub">designs passed a hidden test the agent never saw. It never called a design done when it wasn't.</p>
+        <div class="legend" aria-hidden="true"><span><i></i>Passed the hidden test</span><span><i class="f"></i>Not finished, and reported as unfinished</span></div>
+        <div class="readout" id="readout" aria-live="polite">
+          <p class="hint">Select a square on the wafer to see that task.</p>
         </div>
-        <p class="note">Memory per conversation: 676 MB vs 49 MB, about 14 times less, on a 1-billion-parameter research model at 16,384 tokens with 32 users at once (one test run). Text quality is close to standard memory but not yet equal, and recalling exact details from far back is still weaker. Closing that gap is our current work, so these are research numbers, not product claims.</p>
+      </div>
+    </div>
+    <p class="rig">One full benchmark run on 4 December 2026, on a single AMD Radeon RX 9070 XT with an open-weights model and open-source chip tools. Each square is one task, from a counter and a CRC to small AI-chip blocks.</p>
+  </div>
+</section>
+
+<section class="sec" id="progress">
+  <div class="wrap">
+    <div class="pg-head">
+      <h2>Progress</h2>
+      <p>What we've measured so far, including what isn't working yet.</p>
+    </div>
+    <ol class="track">
+      <li class="done"><span class="state">Done</span><h3>Small research models</h3><p>Text Memory matched standard memory on text quality in models of about 100 million parameters.</p></li>
+      <li class="done"><span class="state">Done</span><h3>A 1B-parameter model</h3><p>About 14 times less memory per long conversation, with a small quality gap left to close.</p></li>
+      <li class="done"><span class="state">Done</span><h3>Hardware prototype</h3><p>A Text Memory block running on an FPGA board passed all 300 of its hardware tests.</p></li>
+      <li class="now"><span class="state">Working on it</span><h3>Full quality</h3><p>Closing the gap on exact recall from far back in a conversation.</p></li>
+      <li><span class="state">Next</span><h3>Design partners</h3><p>Testing on real long-context workloads with teams that serve AI at scale.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec-litho contact" id="contact">
+  <div class="wrap">
+    <h2><span class="wide">Serving long conversations?</span><span class="narrow">Let's talk.</span></h2>
+    <div class="contact-row">
+      <p>We're looking for inference teams, model makers and chip companies who want to test Text Memory on their own workloads, and for investors who want to help take it to scale.</p>
+      <div class="contact-cta">
+        <a class="btn" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us</a>
+        <span class="addr">devvratpathak.dp@gmail.com</span>
       </div>
     </div>
   </div>
 </section>
-
-<section id="chipwright">
-  <div class="wrap">
-    <div class="head">
-      <div class="tag">Chipwright</div>
-      <div>
-        <h2>Chip designs that pass their tests before you see them.</h2>
-        <p>Describe a hardware block in plain words. Chipwright writes the tests first, then the Verilog, and keeps going until the simulator agrees. It runs on one gaming PC, so designs never leave your machine. Next, we plan to use it to design the hardware side of Text Memory.</p>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><div class="big">19<small> / 20</small></div><p>Design tasks finished and passed a hidden test the agent never saw.</p></div>
-      <div class="stat"><div class="big">0</div><p>Times it said a design was done when the hidden test failed.</p></div>
-      <div class="stat"><div class="big">1<small> PC</small></div><p>One AMD Radeon RX 9070 XT, an open-weights model and open-source chip tools.</p></div>
-    </div>
-    <p class="fine">One full benchmark run on 4 December 2026: 20 tasks, from a CRC and a UART transmitter to a FIFO and small AI-chip blocks. The one unfinished task ran out of steps and the agent reported it.</p>
-  </div>
-</section>
-
-<section id="progress">
-  <div class="wrap">
-    <div class="head">
-      <div class="tag">Progress</div>
-      <div>
-        <h2>Where things stand.</h2>
-        <p>We publish what we measured, including what did not work yet.</p>
-      </div>
-    </div>
-    <div class="status">
-      <div class="row"><h3>Small research models</h3><p>Text Memory matched standard memory on text quality in models of about 100 million parameters.</p><span class="pill done">Done</span></div>
-      <div class="row"><h3>1B-parameter model</h3><p>About 14 times less memory per long conversation, with a small quality gap still to close.</p><span class="pill done">Done</span></div>
-      <div class="row"><h3>Hardware prototype</h3><p>A Text Memory block running on an FPGA board passed all 300 of its hardware tests.</p><span class="pill done">Done</span></div>
-      <div class="row"><h3>Matching full quality</h3><p>Closing the gap on exact recall from far back in a conversation.</p><span class="pill now">Now</span></div>
-      <div class="row"><h3>Design partners</h3><p>Testing on real long-context workloads with teams that serve AI at scale.</p><span class="pill">Next</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="dark contact" id="contact">
-  <div class="wrap">
-    <div class="tag">Contact</div>
-    <h2>Serving long conversations? Let's talk.</h2>
-    <p>We're looking for inference teams, model makers and chip companies who want to test Text Memory on their own workloads, and for investors who want to help take it to scale.</p>
-    <a class="btn light" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Get in touch <span class="arr">&rarr;</span></a>
-  </div>
-</section>
+</main>
 
 <footer>
   <div class="wrap">
-    <span>&copy; 2026 Ember Silicon · Dubai, UAE</span>
+    <span>&copy; 2026 Ember Silicon, Dubai, UAE</span>
     <span>Founded by Devvrat Pathak</span>
   </div>
 </footer>
 
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- memory plate ---------- */
+  const plate = document.getElementById("plate");
+  const tok = document.getElementById("tok");
+  const banks = [...plate.querySelectorAll(".bank")];
+  const TOKENS = 16384, FULL = 676;
+  let timer = null;
+
+  function build() {
+    const w = plate.clientWidth;
+    const cols = w < 520 ? 24 : w < 900 ? 36 : 52;
+    const total = cols * 6;
+    banks.forEach(b => {
+      const grid = b.querySelector(".cells");
+      grid.style.setProperty("--cols", cols);
+      grid.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) { const c = document.createElement("i"); c.className = "cell"; frag.appendChild(c); }
+      grid.appendChild(frag);
+      b._cells = grid.children;
+      b._target = Math.max(1, Math.round(total * (+b.dataset.mb) / FULL));
+      b._lit = 0;
+    });
+  }
+  function light(b, n) {
+    for (; b._lit < n; b._lit++) {
+      const c = b._cells[b._lit];
+      c.className = "cell on hot";
+      requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove("hot")));
+    }
+  }
+  function finish() {
+    banks.forEach(b => { for (let i = 0; i < b._target; i++) b._cells[i].className = "cell on"; b._lit = b._target; });
+    tok.textContent = TOKENS.toLocaleString("en-US");
+    plate.classList.add("done");
+  }
+  function run() {
+    cancelAnimationFrame(timer);
+    build();
+    plate.classList.remove("done");
+    if (reduce) { finish(); return; }
+    const t0 = performance.now(), dur = 4200;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      tok.textContent = Math.round(TOKENS * p).toLocaleString("en-US");
+      banks.forEach(b => light(b, Math.floor(b._target * p)));
+      if (p < 1) timer = requestAnimationFrame(step); else finish();
+    };
+    timer = requestAnimationFrame(step);
+  }
+  document.getElementById("replay").addEventListener("click", run);
+  let lastW = plate.clientWidth, rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (plate.clientWidth !== lastW) { lastW = plate.clientWidth; cancelAnimationFrame(timer); build(); finish(); } }, 150); });
+  /* play once, when the plate is first on screen */
+  build(); tok.textContent = "0";
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(run, 150); } }, { threshold: 0.45 });
+    io.observe(plate);
+  } else run();
+
+  /* ---------- wafer map (results of the 4 December 2026 run) ---------- */
+  const tasks = [
+    ["counter16","16-bit counter",1,7,51],["popcount32","32-bit bit counter",1,10,71],
+    ["sort4","4-input sorter",1,7,32],["gcd16","16-bit GCD",1,11,200],["fifo8","FIFO queue",1,12,58],["mac8","8-bit multiply-accumulate",1,19,416],
+    ["dot4","4-element dot product",1,9,72],["argmax8","8-input argmax",1,18,109],["relu_q","Quantized ReLU",1,18,71],["crc8","CRC-8",1,23,527],
+    ["lfsr16","16-bit LFSR",1,21,358],["barrel32","32-bit barrel shifter",1,19,203],["prio_enc16","16-input priority encoder",1,8,37],["edge_det","Edge detector",1,7,20],
+    ["debounce","Button debouncer",1,7,42],["uart_tx","UART transmitter",0,40,1456],["mul16_seq","16-bit sequential multiplier",1,14,136],["bin2bcd","Binary to BCD",1,22,363],
+    ["seq1011","1011 sequence detector",1,13,66],["sat_add16","16-bit saturating adder",1,12,223]
+  ];
+  const dies = document.getElementById("dies"), readout = document.getElementById("readout");
+  const fmt = s => s < 60 ? s + " seconds" : Math.round(s / 60) + " min";
+  let current = null;
+  tasks.forEach(([id, name, ok, steps, secs]) => {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "die" + (ok ? "" : " fail");
+    const short = name.replace(/^(\d+-bit|\d+-input|\d+-element) /, "");
+    d.textContent = short[0].toUpperCase() + short.slice(1);
+    const k = dies.children.length;   /* 2 dies, 4 rows of 4, 2 dies: a round wafer */
+    const pos = k < 2 ? [1, 2 + k] : k < 18 ? [2 + ((k - 2) >> 2), 1 + ((k - 2) & 3)] : [6, k - 16];
+    d.style.gridRow = pos[0]; d.style.gridColumn = pos[1];
+    d.setAttribute("aria-label", name + (ok ? ", passed" : ", not finished"));
+    d.setAttribute("aria-pressed", "false");
+    const show = () => {
+      if (current) current.setAttribute("aria-pressed", "false");
+      current = d; d.setAttribute("aria-pressed", "true");
+      readout.innerHTML = "";
+      const n = document.createElement("p"); n.className = "name"; n.textContent = name;
+      const f = document.createElement("p"); f.className = "facts";
+      f.textContent = ok ? `Passed the hidden test. ${steps} steps, ${fmt(secs)}.`
+                         : `Ran out of its ${steps} steps and reported the design as unfinished. ${fmt(secs)}.`;
+      readout.append(n, f);
+    };
+    d.addEventListener("click", show);
+    d.addEventListener("mouseenter", show);
+    d.addEventListener("focus", show);
+    dies.appendChild(d);
+  });
+})();
+</script>
 </body>
 </html>
