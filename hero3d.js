@@ -24,6 +24,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+
+// The scan: a vertical cut across the screen. Right of it the chip is solid, left of it you see its wireframe.
+const solidClip = new THREE.Plane(), wireClip = new THREE.Plane();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
@@ -116,15 +120,16 @@ const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 
 // Package substrate with solder balls underneath and capacitors on top.
 const substrate = new THREE.Group(); chip.add(substrate);
+let balls, caps;
 const board = shadowy(new THREE.Mesh(new RoundedBoxGeometry(10, .3, 10, 2, .05),
   new THREE.MeshPhysicalMaterial({ map: substrateMap, roughness: .55, metalness: .05, clearcoat: .5, clearcoatRoughness: .4 })));
 board.position.y = .15; substrate.add(board);
 {
   const n = 26, geo = new THREE.SphereGeometry(.1, 12, 8), mat = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, metalness: 1, roughness: .28 });
-  const balls = new THREE.InstancedMesh(geo, mat, n * n), m = new THREE.Matrix4(); let i = 0;
+  balls = new THREE.InstancedMesh(geo, mat, n * n); const m = new THREE.Matrix4(); let i = 0;
   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { m.setPosition(-4.6 + a * 9.2 / (n - 1), -.04, -4.6 + b * 9.2 / (n - 1)); balls.setMatrixAt(i++, m); }
   balls.castShadow = true; substrate.add(balls);
-  const caps = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .16, .18), new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: .5, metalness: .2 }), 44);
+  caps = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .16, .18), new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: .5, metalness: .2 }), 44);
   let k = 0;
   for (let s = 0; s < 4; s++) for (let j = 0; j < 11; j++) {
     const t = -3.9 + j * .78, e = 4.45; const p = [[t, e], [e, t], [t, -e], [-e, t]][s];
@@ -162,9 +167,50 @@ lid.rotation.order = "YXZ"; chip.add(lid);
 // Light inside the chip: the ember.
 const ember = new THREE.PointLight(0xff6a1a, 0, 12, 2); ember.position.set(-1.35, 1, 0); top.add(ember);
 
+/* ---------------- wireframe twin ---------------- */
+// Every part gets a line drawing of itself. The solid parts are cut away on one side of the scan,
+// the lines on the other, so the scan works like an X-ray: you see the die and memory through the lid.
+const wireMats = [];
+const lineMat = (hex, k = 1.4, op = .85) => { const m = new THREE.LineBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), transparent: true, opacity: op, toneMapped: false, depthWrite: false, clippingPlanes: [wireClip] }); wireMats.push(m); return m; };
+const meshWire = (hex, k, op) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), wireframe: true, transparent: true, opacity: op, toneMapped: false, depthWrite: false, clippingPlanes: [wireClip] }); wireMats.push(m); return m; };
+const BLUE = lineMat(0x86b4ff, 1.5, .9);
+const edges = (mesh, mat = BLUE, angle = 25, geo = mesh.geometry) => { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, angle), mat)); };
+function segs(list, mat, parent) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(list, 3)); parent.add(new THREE.LineSegments(g, mat)); }
+
+chip.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { m.clippingPlanes = [solidClip]; m.clipShadows = true; } });
+edges(board, BLUE, 25, new THREE.BoxGeometry(10, .3, 10)); edges(interposer); edges(die); edges(lid, lineMat(0xa9c8ff, 1.3, .85), 25, new THREE.BoxGeometry(8.4, .34, 8.4));
+const hbmWire = [], HB = new THREE.Color(0x86b4ff).multiplyScalar(1.5), HOT = new THREE.Color(0xcfe0ff).multiplyScalar(3);
+stacks.forEach(g => g.children.forEach(s => { const m = lineMat(0x86b4ff, 1.5, .9); hbmWire.push(m); edges(s, m); }));
+{
+  // die floorplan: one rectangle per tile, in ember
+  const v = [], w = 3.3, d = 5.2, px = w * 26 / 512, pz = d * 26 / 768, tw = (w - px * 2) / 6, td = (d - pz * 2) / 10, y = .082;
+  for (const [c, r] of tiles) {
+    const x0 = -w / 2 + px + c * tw + .04, x1 = x0 + tw - .08, z0 = -d / 2 + pz + r * td + .04, z1 = z0 + td - .08;
+    v.push(x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0);
+  }
+  segs(v, lineMat(0xff7a2a, 1.7, .95), die);
+  // interposer routing grid
+  const gv = [], s = 3.7, yy = .061;
+  for (let a = -s; a <= s + 1e-6; a += .37) gv.push(a, yy, -s, a, yy, s, -s, yy, a, s, yy, a);
+  segs(gv, lineMat(0x86b4ff, 1.1, .28), interposer);
+  // solder balls and capacitors, as wire meshes that share the solid ones' positions
+  const bw = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.1, 0), meshWire(0x86b4ff, 1.2, .32), balls.count);
+  bw.instanceMatrix = balls.instanceMatrix; substrate.add(bw);
+  const cw = new THREE.InstancedMesh(caps.geometry, meshWire(0x86b4ff, 1.2, .6), caps.count);
+  cw.instanceMatrix = caps.instanceMatrix; substrate.add(cw);
+}
+
 /* ---------------- floor, lights, embers ---------------- */
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x06112a, roughness: .34, metalness: .6 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.14; floor.receiveShadow = true; scene.add(floor);
+// A measuring grid on the floor, only on the wireframe side.
+const grid = new THREE.GridHelper(64, 64, 0x86b4ff, 0x86b4ff); grid.position.y = -.13;
+Object.assign(grid.material, { transparent: true, opacity: .16, depthWrite: false, toneMapped: false, clippingPlanes: [wireClip] });
+scene.add(grid);
+// Blue light pooled on the floor under the chip.
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  map: tex(256, 256, g => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(70,130,255,.55)"); r.addColorStop(.35, "rgba(50,105,255,.2)"); r.addColorStop(1, "rgba(40,90,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); }) }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = -.12; scene.add(pool);
 
 const key = new THREE.DirectionalLight(0xe8efff, 2.3);
 key.position.set(-9, 16, 7); key.castShadow = true;
@@ -208,7 +254,7 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t *
 const lerp = (a, b, t) => a + (b - a) * t;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const shots = [
-  { p: 0,   pos: V(14.6, 8.4, 17.5),   at: V(0, .6, 0) },
+  { p: 0,   pos: V(16.2, 9.6, 19.2),   at: V(0, .6, 0) },
   { p: .5,  pos: V(14, 10.5, 13.5),  at: V(0, 3.2, 0) },
   { p: .78, pos: V(10.5, 7.8, 9.5),  at: V(.9, 3.5, 0) },
   { p: 1,   pos: V(9.4, 7.4, 8.2),   at: V(1.2, 3.6, 0) },
@@ -229,10 +275,37 @@ function resize() {
   W = canvas.clientWidth; H = canvas.clientHeight;
   renderer.setSize(W, H, false); composer.setSize(W, H); bloom.setSize(W, H);
   camera.aspect = W / H; camera.fov = W / H < 1 ? 44 : 30; camera.updateProjectionMatrix();
+  // Phones get a brighter, wider glow: the chip is small there, so it needs more light to read.
+  const ph = W / H < 1;
+  bloom.strength = ph ? 1.05 : .6; bloom.radius = ph ? .7 : .55;
+  halo.intensity = ph ? 130 : 60; rim.intensity = ph ? 4.8 : 3.2; key.intensity = ph ? 2.8 : 2.3;
+  renderer.toneMappingExposure = ph ? 1.22 : 1.0;
+  pool.material.opacity = ph ? 1 : .7;
 }
 addEventListener("resize", resize);
 addEventListener("scroll", () => { target = progress(); }, { passive: true });
-if (matchMedia("(pointer: fine)").matches && !reduce) addEventListener("pointermove", e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; });
+const fine = matchMedia("(pointer: fine)").matches;
+if (fine && !reduce) addEventListener("pointermove", e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; });
+
+/* view: solid, scan or wire */
+const scanEl = document.getElementById("scan");
+const viewBtns = [...document.querySelectorAll(".view button")];
+let mode = "scan", cut = .5, px = .5, pointerOn = false;
+const setMode = m => { mode = m; viewBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m)); };
+viewBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+const stage = canvas.parentElement;
+if (fine) {
+  stage.addEventListener("pointermove", e => { px = e.clientX / innerWidth; pointerOn = true; });
+  stage.addEventListener("pointerleave", () => { pointerOn = false; });
+}
+const p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
+function placeCut(c) {
+  const x = c * 2 - 1;
+  p1.set(x, -1, .5).unproject(camera); p2.set(x, 1, .5).unproject(camera); p3.set(x + .2, 0, .5).unproject(camera);
+  solidClip.setFromCoplanarPoints(camera.position, p1, p2);
+  if (solidClip.distanceToPoint(p3) < 0) solidClip.negate();
+  wireClip.copy(solidClip).negate();
+}
 new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
 
 const t0 = performance.now();
@@ -264,19 +337,27 @@ function frame(now) {
   const total = sliceMats.length, lit = total * fillIn * lerp(1, 1 / 14, shrink);
   const order = [];
   for (let i = 0; i < SLICES; i++) for (let s = 0; s < 4; s++) order.push(s * SLICES + i);
-  order.forEach((idx, k) => { sliceMats[idx].emissiveIntensity = clamp(lit - k) * 1.6; });
+  order.forEach((idx, k) => { const f = clamp(lit - k); sliceMats[idx].emissiveIntensity = f * 1.6; hbmWire[idx].color.copy(HB).lerp(HOT, f); });
 
   // Camera.
   shotAt(p);
   const orbit = reduce ? 0 : Math.sin(t * .12) * .6;
   tmp.set(orbit + mx * 2.2, -my * 1.4, -orbit * .4);
   camera.position.copy(camPos).add(tmp);
-  if (W / H < 1) camera.position.sub(camAt).multiplyScalar(1.25).add(camAt);
+  if (W / H < 1) camera.position.sub(camAt).multiplyScalar(1.25 + .14 * (1 - smooth(.04, .3, p))).add(camAt);
   camera.lookAt(camAt);
-  // While the headline is up, frame the chip to the upper right of it.
-  const side = (1 - smooth(.04, .3, p)) * (W / H < 1 ? 0 : 1);
-  camera.setViewOffset(W, H, -W * .23 * side, H * (W / H < 1 ? .27 : .1) * (1 - smooth(.04, .3, p)), W, H);
+  // While the headline is up, lift the chip above it.
+  camera.setViewOffset(W, H, 0, H * (W / H < 1 ? .04 : .1) * (1 - smooth(.04, .3, p)), W, H);
+  camera.updateMatrixWorld();
   bokeh.uniforms.focus.value = camera.position.distanceTo(camAt);
+
+  // The scan line: follows the pointer, or sweeps slowly by itself.
+  const goal = mode === "solid" ? -.06 : mode === "wire" ? 1.06 : pointerOn ? px : (reduce || poster ? .5 : .5 + .19 * Math.sin(t * .42));
+  cut = reduce || poster ? goal : lerp(cut, goal, pointerOn && mode === "scan" ? .14 : .05);
+  placeCut(cut);
+  const onScreen = cut > .005 && cut < .995;
+  scanEl.style.transform = `translateX(${cut * W}px)`;
+  scanEl.style.opacity = onScreen ? 1 : 0;
 
   // Embers drift up.
   if (!reduce) {
