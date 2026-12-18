@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Memory: long-context AI in 14× less GPU memory | Ember Silicon</title>
+<meta name="description" content="Text Memory lets a GPU hold long AI conversations in far less memory. In early tests a 16,384-token conversation on a 1B model used 49 MB instead of 676 MB, about 14 times less.">
+<link rel="canonical" href="https://embersilicon.com/text-memory/">
+<meta property="og:site_name" content="Ember Silicon">
+<meta property="og:title" content="Text Memory: long-context AI in 14× less GPU memory | Ember Silicon">
+<meta property="og:description" content="Long AI conversations in a fraction of the GPU memory they use today.">
+<meta property="og:url" content="https://embersilicon.com/text-memory/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://embersilicon.com/hero-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://embersilicon.com/#org","name":"Ember Silicon","url":"https://embersilicon.com/","logo":"https://embersilicon.com/favicon.svg"},{"@type":"WebPage","@id":"https://embersilicon.com/text-memory/","url":"https://embersilicon.com/text-memory/","name":"Text Memory: long-context AI in 14× less GPU memory | Ember Silicon","description":"Text Memory lets a GPU hold long AI conversations in far less memory. In early tests a 16,384-token conversation on a 1B model used 49 MB instead of 676 MB, about 14 times less.","isPartOf":{"@id":"https://embersilicon.com/#website"},"publisher":{"@id":"https://embersilicon.com/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Ember Silicon","item":"https://embersilicon.com/"},{"@type":"ListItem","position":2,"name":"Text Memory","item":"https://embersilicon.com/text-memory/"}]}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-go" viewBox="0 0 7 7"><path d="M2 1h1v1h-1zM2 2h2v1h-2zM2 3h3v1h-3zM2 4h2v1h-2zM2 5h1v1h-1z"/></symbol>
+  <symbol id="p-copy" viewBox="0 0 7 7"><path d="M0 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM0 4h3v1h-3zM5 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM2 6h4v1h-4z"/></symbol>
+  <symbol id="p-check" viewBox="0 0 7 7"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></symbol>
+  <symbol id="p-menu" viewBox="0 0 7 7"><path d="M0 1h7v1h-7zM0 3h7v1h-7zM0 5h7v1h-7z"/></symbol>
+  <symbol id="p-close" viewBox="0 0 7 7"><path d="M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></symbol>
+  <symbol id="p-flame" viewBox="0 0 9 10"><path d="M4 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM3 3h4v1h-4zM2 4h2v1h-2zM5 4h3v1h-3zM1 5h2v1h-2zM5 5h3v1h-3zM1 6h2v1h-2zM6 6h2v1h-2zM1 7h2v1h-2zM4 7h1v1h-1zM6 7h2v1h-2zM2 8h2v1h-2zM5 8h2v1h-2zM3 9h3v1h-3z"/></symbol>
+</svg>
+<nav class="nav dark" aria-label="Main"><div class="wrap">
+  <a class="brand" href="/" aria-label="Ember Silicon home"><svg class="px" aria-hidden="true"><use href="#p-flame"/></svg>Ember Silicon</a>
+  <div class="links">
+    <a href="/text-memory/" aria-current="page">Text Memory</a>
+    <a href="/chipwright/">Chipwright</a>
+    <a href="/about/">About</a>
+  </div>
+  <a class="btn ember sm" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg class="px m" aria-hidden="true"><use href="#p-menu"/></svg><svg class="px x" aria-hidden="true"><use href="#p-close"/></svg></button>
+</div>
+  <div class="mnav" id="mnav">
+    <a href="/">Home<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/text-memory/">Text Memory<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/chipwright/">Chipwright<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/about/">About<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a class="btn ember" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+  </div>
+</nav>
+<header class="head dark">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Ember Silicon</a><span aria-hidden="true">/</span><span aria-current="page">Text Memory</span></nav>
+    <div class="split">
+      <div>
+        <h1>Text Memory</h1>
+        <p class="lede">Long AI conversations in a fraction of the GPU memory they use today. The same GPU can serve longer conversations, or more people at once.</p>
+        <div class="ctas"><a class="btn ember" href="#contact">Become a design partner<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a><a class="btn ghost" href="#results">See the results</a></div>
+      </div>
+      <div>
+        <p class="big ember">14<small>&times;</small></p>
+        <p class="big-cap">less GPU memory per conversation, in early tests.</p>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="sec light">
+  <div class="wrap split">
+    <h2 class="h2">Long conversations fill the GPU first</h2>
+    <div class="prose">
+      <p>When a language model reads a conversation, it keeps working memory for every token it has seen. This is often called the <strong>KV cache</strong>. It grows with every word, and with every person the GPU serves at the same time.</p>
+      <p>For long chats, agents, and document or code assistants, that memory runs out before the GPU's compute does. It decides how many people one GPU can serve and how long their conversations can get.</p>
+      <p>Text Memory keeps that working memory far smaller, so long conversations stop crowding each other out.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec light" id="results">
+  <div class="wrap">
+    <h2 class="h2">Results so far</h2>
+    <p class="sub">Memory for one 16,384-token conversation on a 1B parameter model.</p>
+    <div class="bars" style="margin-top:48px" role="img" aria-label="Standard: 676 megabytes. Text Memory: 49 megabytes.">
+      <div class="row std"><span class="name">Standard<small>What GPUs store today</small></span><span class="track"><i style="--w:100%"></i></span><span class="mb">676<small>MB</small></span></div>
+      <div class="row tm"><span class="name">Text Memory<small>Ember Silicon</small></span><span class="track"><i style="--w:7.25%"></i></span><span class="mb">49<small>MB</small></span></div>
+    </div>
+    <div class="split" style="margin-top:clamp(64px,8vw,104px)">
+      <div class="prose">
+        <p>These are research results from our own test runs, not product claims. We list what is still weaker next to what works.</p>
+      </div>
+      <div>
+        <dl class="spec">
+          <div><dt>Largest model tested</dt><dd>1B parameters</dd></div>
+          <div><dt>Conversation length</dt><dd>16,384 tokens</dd></div>
+          <div><dt>Users at once</dt><dd>32</dd></div>
+          <div><dt>Memory per conversation</dt><dd>676 MB &rarr; 49 MB</dd></div>
+          <div><dt>Hardware prototype</dt><dd>FPGA, 300/300 tests</dd></div>
+          <div><dt>Text quality</dt><dd>Close, not yet equal</dd></div>
+          <div><dt>Still weaker at</dt><dd>Details from far back</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap split">
+    <h2 class="h2">What isn't done yet</h2>
+    <div class="prose">
+      <p>On small models, around 100M parameters, Text Memory matched standard quality. On the 1B model the text is close but not yet equal. It is weakest at recalling exact details from far back in a long conversation.</p>
+      <p>That is what we are working on now. After that, we want to test it on real long-context workloads with design partners.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap split">
+    <h2 class="h2">Who it's for</h2>
+    <div class="prose">
+      <p><strong>Inference teams</strong> serving long chats, agents, and document or code assistants, where memory limits how many users fit on a GPU.</p>
+      <p><strong>GPU cloud providers</strong> who want more paying users per card.</p>
+      <p><strong>Chip companies</strong> designing memory for AI accelerators.</p>
+      <p>If one of these is you, we would like to hear about your workload.</p>
+    </div>
+  </div>
+</section>
+<section class="sec dark contact" id="contact">
+  <div class="wrap">
+    <h2 class="h2">Serving long conversations? Talk to us.</h2>
+    <p class="sub">We are looking for design partners with real long-context workloads.</p>
+    <div class="mail-row">
+      <a class="btn ember" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+      <button class="btn ghost copy" type="button" id="copy"><span class="t">Copy address</span></button>
+    </div>
+    <p class="addr mono">devvratpathak.dp@gmail.com</p>
+  </div>
+</section>
+</main>
+<footer class="dark">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Ember Silicon home"><svg class="px" aria-hidden="true"><use href="#p-flame"/></svg>Ember Silicon</a>
+    <nav class="f-links" aria-label="Footer"><a href="/text-memory/">Text Memory</a><a href="/chipwright/">Chipwright</a><a href="/about/">About</a><a href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email</a></nav>
+    <span>&copy; 2026 Ember Silicon. Dubai, UAE.</span>
+  </div>
+</footer>
+<script>
+(() => {
+  const nav = document.querySelector(".nav"), b = document.querySelector(".menu-btn");
+  const set = o => { nav.classList.toggle("open", o); b.setAttribute("aria-expanded", o); };
+  b.addEventListener("click", () => set(!nav.classList.contains("open")));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  const c = document.getElementById("copy");
+  if (c) c.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("devvratpathak.dp@gmail.com"); } catch (e) {}
+    const t = c.querySelector(".t"); t.textContent = "Copied";
+    clearTimeout(c._t); c._t = setTimeout(() => { t.textContent = "Copy address"; }, 1800);
+  });
+})();
+</script>
+</body>
+</html>
