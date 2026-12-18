@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chipwright: an AI agent that designs and verifies Verilog | Ember Silicon</title>
+<meta name="description" content="Chipwright turns a plain-English request into tested Verilog. It writes the tests, writes the design, fixes its own mistakes and checks synthesis, on one PC with an open model. 19 of 20 designs passed hidden tests.">
+<link rel="canonical" href="https://embersilicon.com/chipwright/">
+<meta property="og:site_name" content="Ember Silicon">
+<meta property="og:title" content="Chipwright: an AI agent that designs and verifies Verilog | Ember Silicon">
+<meta property="og:description" content="An AI agent that designs chip blocks and proves they work, on one gaming PC.">
+<meta property="og:url" content="https://embersilicon.com/chipwright/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://embersilicon.com/hero-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://embersilicon.com/#org","name":"Ember Silicon","url":"https://embersilicon.com/","logo":"https://embersilicon.com/favicon.svg"},{"@type":"WebPage","@id":"https://embersilicon.com/chipwright/","url":"https://embersilicon.com/chipwright/","name":"Chipwright: an AI agent that designs and verifies Verilog | Ember Silicon","description":"Chipwright turns a plain-English request into tested Verilog. It writes the tests, writes the design, fixes its own mistakes and checks synthesis, on one PC with an open model. 19 of 20 designs passed hidden tests.","isPartOf":{"@id":"https://embersilicon.com/#website"},"publisher":{"@id":"https://embersilicon.com/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Ember Silicon","item":"https://embersilicon.com/"},{"@type":"ListItem","position":2,"name":"Chipwright","item":"https://embersilicon.com/chipwright/"}]},{"@type":"SoftwareApplication","name":"Chipwright","applicationCategory":"DeveloperApplication","operatingSystem":"Windows","description":"An AI agent that designs Verilog chip blocks from plain English, writes its own tests and checks synthesis.","publisher":{"@id":"https://embersilicon.com/#org"}}]}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-go" viewBox="0 0 7 7"><path d="M2 1h1v1h-1zM2 2h2v1h-2zM2 3h3v1h-3zM2 4h2v1h-2zM2 5h1v1h-1z"/></symbol>
+  <symbol id="p-copy" viewBox="0 0 7 7"><path d="M0 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM0 4h3v1h-3zM5 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM2 6h4v1h-4z"/></symbol>
+  <symbol id="p-check" viewBox="0 0 7 7"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></symbol>
+  <symbol id="p-menu" viewBox="0 0 7 7"><path d="M0 1h7v1h-7zM0 3h7v1h-7zM0 5h7v1h-7z"/></symbol>
+  <symbol id="p-close" viewBox="0 0 7 7"><path d="M1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></symbol>
+  <symbol id="p-flame" viewBox="0 0 9 10"><path d="M4 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM3 3h4v1h-4zM2 4h2v1h-2zM5 4h3v1h-3zM1 5h2v1h-2zM5 5h3v1h-3zM1 6h2v1h-2zM6 6h2v1h-2zM1 7h2v1h-2zM4 7h1v1h-1zM6 7h2v1h-2zM2 8h2v1h-2zM5 8h2v1h-2zM3 9h3v1h-3z"/></symbol>
+</svg>
+<nav class="nav dark" aria-label="Main"><div class="wrap">
+  <a class="brand" href="/" aria-label="Ember Silicon home"><svg class="px" aria-hidden="true"><use href="#p-flame"/></svg>Ember Silicon</a>
+  <div class="links">
+    <a href="/text-memory/">Text Memory</a>
+    <a href="/chipwright/" aria-current="page">Chipwright</a>
+    <a href="/about/">About</a>
+  </div>
+  <a class="btn ember sm" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg class="px m" aria-hidden="true"><use href="#p-menu"/></svg><svg class="px x" aria-hidden="true"><use href="#p-close"/></svg></button>
+</div>
+  <div class="mnav" id="mnav">
+    <a href="/">Home<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/text-memory/">Text Memory<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/chipwright/">Chipwright<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/about/">About<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a class="btn ember" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+  </div>
+</nav>
+<header class="head dark">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Ember Silicon</a><span aria-hidden="true">/</span><span aria-current="page">Chipwright</span></nav>
+    <div class="split">
+      <div>
+        <h1>Chipwright</h1>
+        <p class="lede">An AI agent that designs chip blocks from plain words and proves they work, on one gaming PC. No cloud calls.</p>
+        <div class="ctas"><a class="btn ember" href="#contact">Ask for a demo<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a><a class="btn ghost" href="#benchmark">See the benchmark</a></div>
+      </div>
+      <div>
+        <p class="big">19<small>/20</small></p>
+        <p class="big-cap">designs passed a hidden test the agent never saw.</p>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="sec light">
+  <div class="wrap split">
+    <div>
+      <h2 class="h2">How it works</h2>
+      <p class="sub">You describe a block. Chipwright only says it is done when its own tests pass.</p>
+    </div>
+    <ol class="steps">
+      <li><div><h3>Describe the block</h3><p>For example, "a 16-bit counter that counts up when enable is high".</p></div></li>
+      <li><div><h3>It writes the tests first</h3><p>A self-checking testbench for the behaviour you asked for.</p></div></li>
+      <li><div><h3>It writes the Verilog</h3><p>The design itself, as synthesizable RTL.</p></div></li>
+      <li><div><h3>It runs and repairs</h3><p>Simulates the design, reads the failures and fixes its own mistakes.</p></div></li>
+      <li><div><h3>It checks it is real hardware</h3><p>Lint and synthesis, so the result is a circuit and not just code that simulates.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec light" id="benchmark">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2 class="h2">Benchmark</h2>
+        <p class="sub">20 design tasks. Each is graded by a hidden test that the agent never sees.</p>
+      </div>
+      <div class="prose">
+        <p>19 of 20 passed. The one miss, a UART transmitter, ran out of steps and reported itself as unfinished. That is <strong>0 false passes</strong>: it never claimed a design worked when it didn't.</p>
+        <p>To be fair about this number: our first full run scored 16 of 20, and we improved the agent after seeing those failures on the same tasks. A new set of unseen tasks is our next test.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:clamp(56px,7vw,96px)">
+      <table>
+        <caption>Run of 4 December 2026, gpt-oss-20b on one RX 9070 XT. Steps are tool calls, capped at 40.</caption>
+        <thead><tr><th>Task</th><th>Hidden test</th><th class="n">Steps</th><th class="n">Time</th></tr></thead>
+        <tbody>
+        <tr><td>16-bit counter</td><td><span class="pass">Passed</span></td><td class="n">7</td><td class="n">51 s</td></tr>
+        <tr><td>32-bit bit counter</td><td><span class="pass">Passed</span></td><td class="n">10</td><td class="n">1 min 11 s</td></tr>
+        <tr><td>4-input sorter</td><td><span class="pass">Passed</span></td><td class="n">7</td><td class="n">32 s</td></tr>
+        <tr><td>16-bit GCD</td><td><span class="pass">Passed</span></td><td class="n">11</td><td class="n">3 min 20 s</td></tr>
+        <tr><td>FIFO queue</td><td><span class="pass">Passed</span></td><td class="n">12</td><td class="n">58 s</td></tr>
+        <tr><td>8-bit multiply-accumulate</td><td><span class="pass">Passed</span></td><td class="n">19</td><td class="n">6 min 56 s</td></tr>
+        <tr><td>4-element dot product</td><td><span class="pass">Passed</span></td><td class="n">9</td><td class="n">1 min 12 s</td></tr>
+        <tr><td>8-input argmax</td><td><span class="pass">Passed</span></td><td class="n">18</td><td class="n">1 min 49 s</td></tr>
+        <tr><td>Quantized ReLU</td><td><span class="pass">Passed</span></td><td class="n">18</td><td class="n">1 min 11 s</td></tr>
+        <tr><td>CRC-8</td><td><span class="pass">Passed</span></td><td class="n">23</td><td class="n">8 min 47 s</td></tr>
+        <tr><td>16-bit LFSR</td><td><span class="pass">Passed</span></td><td class="n">21</td><td class="n">5 min 58 s</td></tr>
+        <tr><td>32-bit barrel shifter</td><td><span class="pass">Passed</span></td><td class="n">19</td><td class="n">3 min 23 s</td></tr>
+        <tr><td>16-input priority encoder</td><td><span class="pass">Passed</span></td><td class="n">8</td><td class="n">37 s</td></tr>
+        <tr><td>Edge detector</td><td><span class="pass">Passed</span></td><td class="n">7</td><td class="n">20 s</td></tr>
+        <tr><td>Button debouncer</td><td><span class="pass">Passed</span></td><td class="n">7</td><td class="n">42 s</td></tr>
+        <tr><td>UART transmitter</td><td><span class="miss">Unfinished</span></td><td class="n">40</td><td class="n">24 min 16 s</td></tr>
+        <tr><td>16-bit sequential multiplier</td><td><span class="pass">Passed</span></td><td class="n">14</td><td class="n">2 min 16 s</td></tr>
+        <tr><td>Binary to BCD</td><td><span class="pass">Passed</span></td><td class="n">22</td><td class="n">6 min 03 s</td></tr>
+        <tr><td>1011 sequence detector</td><td><span class="pass">Passed</span></td><td class="n">13</td><td class="n">1 min 06 s</td></tr>
+        <tr><td>16-bit saturating adder</td><td><span class="pass">Passed</span></td><td class="n">12</td><td class="n">3 min 43 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap split">
+    <div>
+      <h2 class="h2">What it runs on</h2>
+      <p class="sub">Open models and open tools, on hardware you can buy in a shop.</p>
+    </div>
+    <div>
+      <dl class="spec">
+        <div><dt>Model</dt><dd>gpt-oss-20b, open weights</dd></div>
+        <div><dt>Simulation</dt><dd>Icarus Verilog, Verilator</dd></div>
+        <div><dt>Synthesis</dt><dd>Yosys</dd></div>
+        <div><dt>Hardware</dt><dd>1&times; AMD RX 9070 XT</dd></div>
+        <div><dt>Cloud calls</dt><dd>None</dd></div>
+      </dl>
+      <p class="note">Timing, power, layout and physical chip performance are outside what it checks today.</p>
+    </div>
+  </div>
+</section>
+<section class="sec dark contact" id="contact">
+  <div class="wrap">
+    <h2 class="h2">Want to see it design something?</h2>
+    <p class="sub">We can run Chipwright live on a block you choose.</p>
+    <div class="mail-row">
+      <a class="btn ember" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
+      <button class="btn ghost copy" type="button" id="copy"><span class="t">Copy address</span></button>
+    </div>
+    <p class="addr mono">devvratpathak.dp@gmail.com</p>
+  </div>
+</section>
+</main>
+<footer class="dark">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Ember Silicon home"><svg class="px" aria-hidden="true"><use href="#p-flame"/></svg>Ember Silicon</a>
+    <nav class="f-links" aria-label="Footer"><a href="/text-memory/">Text Memory</a><a href="/chipwright/">Chipwright</a><a href="/about/">About</a><a href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email</a></nav>
+    <span>&copy; 2026 Ember Silicon. Dubai, UAE.</span>
+  </div>
+</footer>
+<script>
+(() => {
+  const nav = document.querySelector(".nav"), b = document.querySelector(".menu-btn");
+  const set = o => { nav.classList.toggle("open", o); b.setAttribute("aria-expanded", o); };
+  b.addEventListener("click", () => set(!nav.classList.contains("open")));
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  const c = document.getElementById("copy");
+  if (c) c.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("devvratpathak.dp@gmail.com"); } catch (e) {}
+    const t = c.querySelector(".t"); t.textContent = "Copied";
+    clearTimeout(c._t); c._t = setTimeout(() => { t.textContent = "Copy address"; }, 1800);
+  });
+})();
+</script>
+</body>
+</html>
