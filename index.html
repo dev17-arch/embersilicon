@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ember Silicon: memory for long-context AI</title>
 <meta name="description" content="Ember Silicon builds Text Memory, a way for AI models to hold long conversations in far less GPU memory, and Chipwright, an AI agent that designs and checks chip blocks.">
-<meta property="og:title" content="Ember Silicon">
+<meta property="og:site_name" content="Ember Silicon">
+<meta property="og:title" content="Ember Silicon: memory for long-context AI">
 <meta property="og:description" content="Long conversations fill GPUs. We make them fit.">
 <meta property="og:url" content="https://embersilicon.com/">
 <meta property="og:type" content="website">
@@ -18,7 +19,7 @@
 <link rel="preload" href="/fonts/commit-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ember Silicon","url":"https://embersilicon.com/","email":"devvratpathak.dp@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"founder":{"@type":"Person","name":"Devvrat Pathak"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://embersilicon.com/#org","name":"Ember Silicon","url":"https://embersilicon.com/","logo":"https://embersilicon.com/favicon.svg","email":"devvratpathak.dp@gmail.com","description":"Ember Silicon builds Text Memory, which lets GPUs hold long AI conversations in far less memory, and Chipwright, an AI agent that designs chip blocks.","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"founder":{"@type":"Person","name":"Devvrat Pathak"},"foundingDate":"2026"},{"@type":"WebSite","@id":"https://embersilicon.com/#website","url":"https://embersilicon.com/","name":"Ember Silicon","publisher":{"@id":"https://embersilicon.com/#org"}}]}</script>
 <style>
   @font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-style: normal; font-display: block; }
   @font-face { font-family: "Commit Mono"; src: url("/fonts/commit-mono-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
@@ -144,6 +145,7 @@
   .big { font-weight: 400; font-size: clamp(104px, 14vw, 208px); line-height: .8; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
   .big small { font-size: .34em; letter-spacing: -.03em; color: var(--ink-3); margin-left: .06em; }
   .big.ember { color: var(--ember); }
+  .more { margin-top: 32px; }
   .big-cap { margin-top: 22px; color: var(--ink-2); max-width: 22em; font-size: 16px; }
 
   .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(40px, 7vw, 120px); align-items: end; }
@@ -271,6 +273,7 @@
     <a href="#text-memory" data-s="text-memory">Text Memory</a>
     <a href="#chipwright" data-s="chipwright">Chipwright</a>
     <a href="#progress" data-s="progress">Progress</a>
+    <a href="/about/">About</a>
   </div>
   <a class="btn ember sm" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg class="px m" aria-hidden="true"><use href="#p-menu"/></svg><svg class="px x" aria-hidden="true"><use href="#p-close"/></svg></button>
@@ -279,6 +282,7 @@
     <a href="#text-memory">Text Memory<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
     <a href="#chipwright">Chipwright<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
     <a href="#progress">Progress<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
+    <a href="/about/">About<svg class="px" aria-hidden="true"><use href="#p-go"/></svg></a>
     <a class="btn ember" href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email us<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
   </div>
 </nav>
@@ -331,6 +335,7 @@
       <div>
         <h2 class="h2">Text Memory</h2>
         <p class="sub">Long AI conversations in a fraction of the GPU memory they use today.</p>
+        <a class="btn ghost sm more" href="/text-memory/">More about Text Memory<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
       </div>
       <div>
         <p class="big ember">14<small>&times;</small></p>
@@ -373,6 +378,7 @@
       <div>
         <h2 class="h2">Chipwright</h2>
         <p class="sub">An AI agent that designs chip blocks and proves they work, on one gaming PC.</p>
+        <a class="btn ghost sm more" href="/chipwright/">Full benchmark<svg class="px go" aria-hidden="true"><use href="#p-go"/></svg></a>
       </div>
       <div>
         <p class="big" id="cw-stats"><span class="num" data-to="19">19</span><small>/20</small></p>
@@ -429,7 +435,7 @@
 <footer class="dark" data-theme="dark">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Ember Silicon, back to top"><svg class="px" aria-hidden="true"><use href="#p-flame"/></svg>Ember Silicon</a>
-    <nav class="f-links" aria-label="Footer"><a href="#text-memory">Text Memory</a><a href="#chipwright">Chipwright</a><a href="#progress">Progress</a><a href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email</a></nav>
+    <nav class="f-links" aria-label="Footer"><a href="#text-memory">Text Memory</a><a href="#chipwright">Chipwright</a><a href="#progress">Progress</a><a href="/about/">About</a><a href="mailto:devvratpathak.dp@gmail.com?subject=Ember%20Silicon">Email</a></nav>
     <span>&copy; 2026 Ember Silicon. Dubai, UAE.</span>
   </div>
 </footer>
