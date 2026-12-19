@@ -1,0 +1,28 @@
+# Ember Silicon
+
+> Ember Silicon is a small company in Dubai, UAE, building memory technology for long-context AI. Its main product, Text Memory, lets a GPU hold long AI conversations in far less memory. It also builds Chipwright, an AI agent that designs chip blocks in Verilog and checks that they work.
+
+Started in 2026 by Devvrat Pathak. Contact: devvratpathak.dp@gmail.com
+
+## Text Memory
+
+- What it does: keeps the working memory of a long AI conversation (often called the KV cache) far smaller, so one GPU can serve longer conversations or more users at once.
+- Early result: one 16,384-token conversation on a 1B parameter model used 49 MB of GPU memory instead of 676 MB, about 14 times less, with 32 users served at once.
+- A hardware prototype on an FPGA passed 300 of 300 tests.
+- Limits today: text quality is close to standard but not yet equal, and it is weakest at recalling exact details from far back. On models around 100M parameters it matched standard quality.
+- Status: research results, not a released product. Ember Silicon is looking for design partners with real long-context workloads.
+- Good fit for: inference teams serving long chats, agents, and document or code assistants; GPU cloud providers; chip companies designing memory for AI accelerators.
+
+## Chipwright
+
+- What it does: turns a plain-English description of a chip block into tested Verilog. It writes a self-checking test first, then the design, runs the simulation, fixes its own mistakes, and checks lint and synthesis.
+- Benchmark (4 December 2026): 19 of 20 design tasks passed hidden tests the agent never saw, with 0 false passes. The one miss, a UART transmitter, reported itself as unfinished. The first full run scored 16 of 20, and the agent was improved after seeing failures on the same tasks, so a new set of unseen tasks is the next test.
+- Runs locally on one AMD RX 9070 XT using the open-weights model gpt-oss-20b and open tools (Icarus Verilog, Verilator, Yosys). No cloud calls.
+- Limits: timing, power, layout and physical chip performance are outside its checks today.
+
+## Pages
+
+- [Home](https://embersilicon.com/): overview of Ember Silicon, Text Memory and Chipwright
+- [Text Memory](https://embersilicon.com/text-memory/): the problem, results so far, what is not done yet, who it is for
+- [Chipwright](https://embersilicon.com/chipwright/): how it works and the full 20-task benchmark table
+- [About](https://embersilicon.com/about/): company, how we work, founder
