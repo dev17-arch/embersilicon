@@ -26,3 +26,4 @@ Started in 2026 by Devvrat Pathak. Contact: devvratpathak.dp@gmail.com
 - [Text Memory](https://embersilicon.com/text-memory/): the problem, results so far, what is not done yet, who it is for
 - [Chipwright](https://embersilicon.com/chipwright/): how it works and the full 20-task benchmark table
 - [About](https://embersilicon.com/about/): company, how we work, founder
+- [Contact](https://embersilicon.com/contact/): a short form to reach the team about design partners, research, hardware, investment or introductions
